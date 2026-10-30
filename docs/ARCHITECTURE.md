@@ -1,0 +1,64 @@
+# Architecture
+
+Status: accepted for Milestone 1. Changes go through a short ADR in `docs/adr/`.
+
+## Workspaces
+
+| Path                  | Role                                                                                                      | Depends on                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `apps/web`            | Next.js App Router dashboard, `@supabase/ssr`, Tailwind                                                   | domain, validation, db, i18n, ui-tokens |
+| `apps/mobile`         | Expo Router app; session stored in SecureStore                                                            | domain, validation, db, i18n, ui-tokens |
+| `packages/domain`     | Pure business logic: roles, permission matrix, navigation config, money, units, IST dates. No UI, no I/O. | —                                       |
+| `packages/validation` | Zod schemas shared by forms and server code                                                               | domain                                  |
+| `packages/db`         | Generated Supabase types, typed client factories, env validation                                          | —                                       |
+| `packages/i18n`       | `en` / `hi` message catalogs                                                                              | —                                       |
+| `packages/ui-tokens`  | Colors, spacing, type scale                                                                               | —                                       |
+| `packages/config`     | tsconfig, ESLint, Vitest presets                                                                          | —                                       |
+| `supabase/`           | Migrations (`supabase/migrations`) and database tests                                                     | —                                       |
+
+Business logic lives in `packages/domain` and database functions, never in UI components.
+
+## Tenancy and security
+
+- **Membership is the only source of access.** `organization_members(organization_id, user_id, role, status)`.
+- **Helper functions:** `private.is_member(org uuid)` and `private.has_role(org uuid, roles text[])`.
+  Both are `SECURITY DEFINER`, `STABLE`, with `search_path` pinned, in a schema not exposed by the API.
+- **RLS on every org-owned table**, written against those helpers. A client-supplied
+  `organization_id` only filters; it never grants access.
+- **No direct client writes** to `organizations` or `organization_members`. Changes go through RPCs
+  (`create_organization`, later invite / change-role / remove), each writing `audit_logs`.
+- **`audit_logs` is append-only**: no update or delete policies; inserts only via definer functions or triggers.
+- **Super Admin** is a row in `platform_admins`, not an organization role.
+- **The service-role key never appears in `apps/*` or shared packages.** Enforced by a lint rule
+  in `@agrifleet/config` and covered by its tests.
+- **Role-based navigation is presentation only.** The permission matrix in `packages/domain`
+  decides what is shown; RLS and server checks decide what is allowed.
+
+## Data conventions
+
+- UUID primary keys. Clients may generate them so offline entries can sync idempotently.
+- `created_at`, `updated_at` (`timestamptz`), maintained by a shared trigger.
+- Every org-owned table has `organization_id uuid not null` with a foreign key and an index.
+- Money is stored as `bigint` paise and formatted as INR at the edge.
+- Quantities are stored as `numeric(12,3)` with a unit code (acre, hour, litre, bale, ...).
+- Machine categories and billing units are org-configurable tables, not enums.
+- Timestamps are stored in UTC and displayed in Asia/Kolkata, using Indian date format.
+
+## Authentication
+
+Milestone 1 uses Supabase email + password. Phone OTP comes later, once an SMS provider
+and a DLT-registered template are chosen. That is a paid service and needs owner approval.
+
+## Testing
+
+- Unit tests for `packages/*` run in Vitest with `TZ=Asia/Kolkata` pinned.
+- Database tests cover cross-tenant reads and writes, spoofed `organization_id`, and role
+  self-escalation. Run them with `supabase test db`.
+- Playwright end-to-end tests run for web against a local Supabase stack.
+
+## Deferred decisions (need approval)
+
+- SMS / OTP provider
+- Error tracking provider. Until then, a structured logger with PII redaction is used.
+- Payment gateway
+- Hosting for web; EAS for mobile builds

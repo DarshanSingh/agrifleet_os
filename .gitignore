@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+.next/
+out/
+build/
+coverage/
+.turbo/
+
+# expo
+.expo/
+ios/
+android/
+
+# supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# env — never commit real values; see docs/ENV.md
+.env
+.env.*
+!.env.example
+
+# os / editor
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# test artifacts
+playwright-report/
+test-results/

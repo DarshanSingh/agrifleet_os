@@ -1,0 +1,18 @@
+# Milestone 1 — Auth, onboarding, dashboard shell, role-based navigation, DB connectivity
+
+Each task ends with a green `pnpm check`.
+
+- [x] 1. Monorepo scaffold: pnpm, Turborepo, strict TypeScript, ESLint guardrails, Prettier, Vitest
+- [ ] 2. `packages/domain`: roles, permission matrix, navigation config, plus tests
+- [ ] 3. Migration `0001`: helper functions, profiles, organizations, organization_members, platform_admins, audit_logs, updated_at trigger, RLS
+- [ ] 4. Migration `0002`: `create_organization` and `my_memberships` RPCs, with audit entries
+- [ ] 5. Tenant-isolation tests: cross-org read/write, spoofed `organization_id`, role self-escalation
+- [ ] 6. `packages/db`: typed clients and env validation; fill in `docs/ENV.md`
+- [ ] 7. Web auth (email + password): sign up, sign in, sign out, session middleware, en/hi
+- [ ] 8. Web onboarding: create-organization form (React Hook Form + Zod → RPC), organization switcher
+- [ ] 9. Web dashboard shell: role-based sidebar and bottom nav, loading/empty/error states, INR and IST formatting
+- [ ] 10. Mobile (Expo): auth, onboarding, role-based tabs
+- [ ] 11. Playwright end-to-end tests: sign up → create organization → dashboard; nav visibility per role
+- [ ] 12. Milestone gate: lint, typecheck, all tests, README update
+
+Staff invites and role management are deferred to Module 2 (Organization and membership).

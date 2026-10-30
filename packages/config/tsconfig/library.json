@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "AgriFleet shared library (no DOM, no React)",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "types": []
+  }
+}
