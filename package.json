@@ -11,6 +11,7 @@
     "dev": "turbo run dev",
     "dev:web": "pnpm --filter @agrifleet/web dev",
     "web:env": "bash scripts/dev/web-env.sh",
+    "e2e": "bash scripts/dev/e2e.sh",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

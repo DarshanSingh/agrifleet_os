@@ -1,0 +1,81 @@
+name: CI
+
+# Runs on every push and pull request to main.
+# - checks: format, lint, typecheck, unit tests (all workspaces)
+# - database-e2e: real local Supabase in Docker -> pgTAP tests, API integration
+#   tests, generated-types drift check, web build, Playwright E2E.
+# Uses only the publishable key and the local DB; no secrets are configured.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  SUPABASE_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  database-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start local Supabase
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api
+
+      - name: Database tests (pgTAP)
+        run: pnpm db:test
+
+      - name: Generated types are up to date
+        run: |
+          DB_URL="$(pnpm exec supabase status -o env | sed -n 's/^DB_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')" pnpm db:types
+          git diff --exit-code packages/db/src/database.types.ts
+
+      - name: API integration tests
+        run: pnpm db:test:integration
+
+      - name: Web E2E (Playwright)
+        run: |
+          pnpm --filter @agrifleet/web exec playwright install --with-deps chromium
+          pnpm e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
