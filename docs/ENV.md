@@ -28,8 +28,13 @@
 
 ## Local development
 
-`pnpm db:start` prints the local URL and keys. Copy only the API URL and the publishable/anon
-key into an app's `.env.local`. Ignore the secret/service-role key.
+Don't copy keys by hand. With `pnpm db:start` running:
+
+- `pnpm web:env` writes `apps/web/.env.local`
+- `pnpm mobile:env` writes `apps/mobile/.env` (add `--lan` for a real phone on the same Wi-Fi)
+
+Both copy only the API URL and the publishable/anon key, back up any existing file, and never
+read the secret/service-role key.
 
 ## Cloud project settings that are NOT in this repo
 

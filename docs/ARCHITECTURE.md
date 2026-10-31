@@ -146,6 +146,21 @@ and a DLT-registered template are chosen. That is a paid service and needs owner
 - **Security headers:** X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS.
   A nonce-based CSP is deferred until third-party scripts (payments, monitoring) are known.
 
+## Mobile app (`apps/mobile`)
+
+- **Stack:** Expo SDK 58 with Expo Router. Library versions come from Expo's
+  `bundledNativeModules.json`, so they match the SDK.
+- **Session storage:** the session lives in the device keychain/keystore through a chunked
+  SecureStore adapter, because sessions exceed SecureStore's per-value limit. Tokens refresh only
+  while the app is in the foreground.
+- **Shared rules:** the same Zod schemas, error codes, i18n catalogs and permission matrix as the
+  web app.
+- **Bottom tabs:** every possible tab screen is declared, and `planTabs(role)` hides the ones the
+  role can't see. Deep links to module screens check access again with `canAccessPath`.
+- **Data:** TanStack Query caches memberships per user and clears the cache on sign-out.
+- **Offline job entry** is not in Milestone 1. It arrives with the Jobs module, using
+  client-generated UUIDs for idempotent sync, as planned in "Data conventions".
+
 ## Testing
 
 - Unit tests for `packages/*` run in Vitest with `TZ=Asia/Kolkata` pinned.

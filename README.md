@@ -34,10 +34,29 @@ pnpm web:env                           # writes apps/web/.env.local from the loc
 pnpm dev:web                           # http://localhost:3000
 ```
 
+## Run the mobile app (local)
+
+```bash
+pnpm db:start
+pnpm mobile:env          # simulator on this Mac; use --lan for a real phone on the same Wi-Fi
+pnpm dev:mobile          # opens Expo; press i (iOS simulator) or a (Android), or scan the QR in Expo Go
+```
+
+## Tests
+
+| Command                    | What it runs                                                                  | Needs           |
+| -------------------------- | ----------------------------------------------------------------------------- | --------------- |
+| `pnpm check`               | Format, lint, typecheck, all unit and component tests (web, mobile, packages) | Nothing         |
+| `pnpm db:test`             | pgTAP database tests (RLS, tenant isolation, RPCs)                            | `pnpm db:start` |
+| `pnpm db:test:integration` | API tests through Supabase Auth and PostgREST                                 | `pnpm db:start` |
+| `pnpm e2e`                 | Playwright browser tests (desktop and phone)                                  | `pnpm db:start` |
+
+CI (`.github/workflows/ci.yml`) runs all of these on every push to `main`.
+
 ## Layout
 
 ```
-apps/         web (Next.js) and mobile (Expo) — added in later tasks
+apps/         web (Next.js 16) and mobile (Expo SDK 58)
 packages/     shared code: config, domain, validation, db, i18n, ui-tokens
 supabase/     versioned SQL migrations and tenant-isolation tests
 docs/         architecture, environment variables, milestone checklist
