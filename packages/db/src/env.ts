@@ -76,8 +76,16 @@ function checkKey(raw: string, source: string): string {
     if (payload["role"] === "anon") return key;
   }
 
+  const hint = payload
+    ? "it is a token, but not an anon token"
+    : key.split(".").length === 3
+      ? "it looks like a token but could not be read (cut off or a line break?)"
+      : /\s|["']/.test(key)
+        ? "it contains spaces or quotes"
+        : `it is ${key.length} characters and starts with neither sb_publishable_ nor eyJ`;
   throw new SupabaseEnvError(
-    `${source}: Supabase key is not a recognised publishable or anon key.`,
+    `${source}: Supabase key is not a recognised publishable or anon key (${hint}). ` +
+      "Locally, run `pnpm web:env` to fill it in automatically.",
   );
 }
 

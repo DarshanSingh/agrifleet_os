@@ -46,7 +46,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
       setFormError(result.formError);
     } catch (error) {
       if (isRedirect(error)) throw error;
-      setFormError("errors.network");
+      setFormError("errors.unknown");
     }
   });
 

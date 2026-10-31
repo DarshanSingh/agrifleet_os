@@ -52,7 +52,15 @@ describe("parsePublicSupabaseEnv", () => {
   });
 
   it("rejects unknown key formats", () => {
-    expect(() => parse("https://abcd.supabase.co", "hello")).toThrow(/not a recognised/);
+    expect(() => parse("https://abcd.supabase.co", "hello")).toThrow(
+      /not a recognised.*starts with neither/,
+    );
+    expect(() => parse("https://abcd.supabase.co", "eyJhbGci.eyJyb2xl\nIjoi.sig")).toThrow(
+      /cut off or a line break/,
+    );
+    expect(() => parse("https://abcd.supabase.co", '"sb_publishable_x"')).toThrow(
+      /spaces or quotes/,
+    );
     expect(() => parse("https://abcd.supabase.co", fakeJwt({ role: "authenticated" }))).toThrow(
       /not a recognised/,
     );

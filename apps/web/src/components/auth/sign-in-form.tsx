@@ -44,7 +44,7 @@ export function SignInForm({ locale, next, initialErrorKey }: Props) {
       }
     } catch (error) {
       if (isRedirect(error)) throw error;
-      setFormError("errors.network");
+      setFormError("errors.unknown");
     }
   });
 

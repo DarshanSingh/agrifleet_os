@@ -30,8 +30,7 @@ shifted from the CLI defaults (543xx) to avoid clashes with other local projects
 
 ```bash
 pnpm db:start                          # local Supabase
-cp apps/web/.env.example apps/web/.env.local
-# paste API URL + publishable/anon key from `pnpm db:start` into apps/web/.env.local
+pnpm web:env                           # writes apps/web/.env.local from the local Supabase
 pnpm dev:web                           # http://localhost:3000
 ```
 
