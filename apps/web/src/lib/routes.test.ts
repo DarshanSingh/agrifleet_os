@@ -58,3 +58,14 @@ describe("loginUrlFor", () => {
     expect(loginUrlFor("/", "")).toBe("/login");
   });
 });
+
+describe("org paths", () => {
+  it("builds and parses org paths", async () => {
+    const { orgPath, orgSlugFromPath } = await import("./routes");
+    expect(orgPath("maan-balers")).toBe("/o/maan-balers/dashboard");
+    expect(orgSlugFromPath("/o/maan-balers/dashboard")).toBe("maan-balers");
+    expect(orgSlugFromPath("/o/maan-balers")).toBe("maan-balers");
+    expect(orgSlugFromPath("/o/Bad_Slug/x")).toBeNull();
+    expect(orgSlugFromPath("/onboarding")).toBeNull();
+  });
+});

@@ -58,6 +58,50 @@ export const en = {
   "home.orgs.title": "Your organizations",
   "home.loadError": "Couldn't load your organizations. Refresh to try again.",
 
+  // Onboarding (task 8)
+  "onboarding.title": "Set up your business",
+  "onboarding.subtitle": "Your team and customers will see this name.",
+  "onboarding.submit": "Create business",
+  "onboarding.submitting": "Creating business…",
+  "org.field.name": "Business name",
+  "org.field.name.placeholder": "Maan Balers",
+  "org.field.state": "State",
+  "org.state.HR": "Haryana",
+  "org.state.PB": "Punjab",
+  "org.state.other": "Other state",
+  "org.field.district": "District (optional)",
+  "org.field.district.placeholder": "Jind",
+  "org.field.locale": "Default language for your team",
+  "org.field.slug": "Web address (optional)",
+  "org.field.slug.hint":
+    "Leave blank to make it from the name. Lowercase letters, numbers and hyphens.",
+  "org.slugPreview": "Your web address: /o/{slug}",
+  "orgSwitcher.label": "Switch business",
+  "orgSwitcher.create": "Create another business",
+  "common.cancel": "Cancel",
+
+  // Dashboard shell (task 9)
+  "dashboard.today": "Today, {date}",
+  "dashboard.yourRole": "Your role: {role}",
+  "dashboard.empty.title": "Your fleet starts here",
+  "dashboard.empty.body":
+    "Machines, jobs, diesel and earnings will show here once those modules are added. Nothing appears until there is real data.",
+  "dashboard.org.title": "Business details",
+  "dashboard.org.state": "State",
+  "dashboard.org.district": "District",
+  "dashboard.org.currency": "Currency",
+  "dashboard.org.timezone": "Time zone",
+  "dashboard.org.created": "Created on",
+  "dashboard.org.webAddress": "Web address",
+  "dashboard.modules.title": "Coming to your dashboard",
+  "comingSoon.title": "{module} is coming soon",
+  "comingSoon.body":
+    "This part of AgriFleet is being built. It will appear here as soon as it's ready.",
+  "comingSoon.back": "Back to dashboard",
+  "common.notSet": "Not set",
+  "nav.openMenu": "Open menu",
+  "nav.mainLabel": "Main navigation",
+
   // Generic
   "common.loading": "Loading…",
   "common.retry": "Try again",

@@ -42,3 +42,18 @@ export function loginUrlFor(pathname: string, search: string): string {
   const target = safeNextPath(`${pathname}${search}`);
   return target === HOME_PATH ? LOGIN_PATH : `${LOGIN_PATH}?next=${encodeURIComponent(target)}`;
 }
+
+/** Remembers the last organization a user opened (slug only, not sensitive). */
+export const ORG_COOKIE = "af_org";
+
+export const ONBOARDING_PATH = "/onboarding";
+
+export function orgPath(slug: string, sub = "dashboard"): string {
+  return `/o/${slug}/${sub}`;
+}
+
+/** The org slug from /o/<slug>/..., or null. */
+export function orgSlugFromPath(pathname: string): string | null {
+  const m = /^\/o\/([a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9]))(?:\/|$)/.exec(pathname);
+  return m?.[1] ?? null;
+}
