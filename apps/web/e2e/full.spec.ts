@@ -40,7 +40,7 @@ test("sign up -> create business -> dashboard -> sign out -> sign in returns to 
 });
 
 test("wrong password shows a clear error and no session", async ({ page }) => {
-  await signIn(page, { ...owner, password: "WrongPass123" });
+  await signIn(page, { ...owner, password: "WrongPass123" }, "/login", false);
   await expect(page.getByText("That email and password don't match. Try again.")).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });

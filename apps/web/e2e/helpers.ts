@@ -25,11 +25,16 @@ export async function signUp(page: Page, who: Identity, language: "English" | "�
   await page.getByRole("button", { name: /Create account|खाता बनाएँ/ }).click();
 }
 
-export async function signIn(page: Page, who: Identity, path = "/login") {
+/**
+ * Sign in through the form. By default waits until the app has left /login,
+ * so the next navigation can't race the post-login redirect.
+ */
+export async function signIn(page: Page, who: Identity, path = "/login", expectSuccess = true) {
   await page.goto(path);
   await page.getByLabel(/^Email$|^ईमेल$/).fill(who.email);
   await page.getByLabel(/^Password$|^पासवर्ड$/).fill(who.password);
   await page.getByRole("button", { name: /^Sign in$|^लॉग इन करें$/ }).click();
+  if (expectSuccess) await expect(page).not.toHaveURL(/\/login(\?|$)/, { timeout: 20_000 });
 }
 
 export async function signOut(page: Page) {
