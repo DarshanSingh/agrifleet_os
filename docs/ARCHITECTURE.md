@@ -53,6 +53,23 @@ Other guarantees enforced in the database:
 - Operators can't see colleagues' profiles (phone numbers).
 - `anon` has no privileges on any public table.
 
+### Onboarding RPCs (migration `20261031170000_onboarding_rpcs`)
+
+- `create_organization(p_name, p_slug?, p_state_code?, p_district?, p_default_locale = 'hi')`
+  - `SECURITY DEFINER`. Callable by `authenticated` only, never by `anon`.
+  - The owner is always `auth.uid()`. There's no parameter for owner, creator or role.
+  - In one transaction: validates input, creates the organization, adds the caller as
+    `owner`, and writes `organization.created` to `audit_logs` (slug only, no PII).
+  - With no slug given, one is generated from the name, with a random suffix on clash.
+    Names written only in Devanagari fall back to `org-xxxxxx`. A slug the user chose
+    that is already taken is rejected, not silently changed.
+  - Each user can create at most 5 organizations (`private.max_orgs_per_creator()`).
+    Concurrent calls by the same user are serialised so the limit can't be raced.
+  - Errors use stable SQLSTATEs the UI can map to messages: `42501` not signed in,
+    `22023` invalid input, `23505` slug taken, `54000` limit reached.
+- `my_memberships()`: the caller's active organizations with role, name, slug and locale,
+  for the organization switcher. It's `SECURITY INVOKER`, so RLS still applies.
+
 ## Data conventions
 
 - UUID primary keys. Clients may generate them so offline entries can sync idempotently.

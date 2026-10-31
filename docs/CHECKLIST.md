@@ -5,7 +5,7 @@ Each task ends with a green `pnpm check`.
 - [x] 1. Monorepo scaffold: pnpm, Turborepo, strict TypeScript, ESLint guardrails, Prettier, Vitest
 - [x] 2. `packages/domain`: roles, permission matrix, navigation config, plus tests
 - [x] 3. Migration `0001` (`20261031160000_core_tenancy.sql`): helper functions, profiles, organizations, organization_members, platform_admins, audit_logs, updated_at trigger, RLS, 54 pgTAP tests
-- [ ] 4. Migration `0002`: `create_organization` and `my_memberships` RPCs, with audit entries
+- [x] 4. Migration `0002` (`20261031170000_onboarding_rpcs.sql`): `create_organization` and `my_memberships` RPCs, with audit entries, 37 pgTAP tests
 - [ ] 5. Tenant-isolation tests: cross-org read/write, spoofed `organization_id`, role self-escalation
 - [ ] 6. `packages/db`: typed clients and env validation; fill in `docs/ENV.md`
 - [ ] 7. Web auth (email + password): sign up, sign in, sign out, session middleware, en/hi
