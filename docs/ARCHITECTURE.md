@@ -101,6 +101,22 @@ Across the whole `public` schema, the same file also fails CI if there is:
 
 A probe migration with a deliberately careless `machines`/`jobs` table set off all of these checks.
 
+## Data access (`packages/db`)
+
+- `database.types.ts` is generated from the migrations by `pnpm db:types`. Never edit it by hand;
+  regenerate it after every migration.
+- `parsePublicSupabaseEnv()` validates the URL and key at app start.
+- `createAgriFleetClient()` builds a typed supabase-js client for mobile and tests. The web app will
+  use `@supabase/ssr` with the same `Database` type.
+- `createOrganization()` and `listMyMemberships()` wrap the RPCs. `createOrganization()` validates
+  input with the shared Zod schema from `@agrifleet/validation`, so obviously bad input never
+  makes a network call. Both convert database rows into camelCase domain types.
+- Errors become `DbError` with a small set of codes (`invalid_input`, `forbidden`,
+  `session_expired`, `slug_taken`, `org_limit_reached`, `network`, `unknown`) plus an i18n key.
+  Raw database messages, which can contain user input, are never shown or logged.
+- UI components call these functions (through TanStack Query hooks). They never call
+  `supabase.rpc`/`from` directly.
+
 ## Authentication
 
 Milestone 1 uses Supabase email + password. Phone OTP comes later, once an SMS provider

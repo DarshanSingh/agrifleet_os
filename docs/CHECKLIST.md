@@ -7,7 +7,7 @@ Each task ends with a green `pnpm check`.
 - [x] 3. Migration `0001` (`20261031160000_core_tenancy.sql`): helper functions, profiles, organizations, organization_members, platform_admins, audit_logs, updated_at trigger, RLS, 54 pgTAP tests
 - [x] 4. Migration `0002` (`20261031170000_onboarding_rpcs.sql`): `create_organization` and `my_memberships` RPCs, with audit entries, 37 pgTAP tests
 - [x] 5. Tenant-isolation tests (`003_tenant_isolation.test.sql`, 46 checks): cross-org read/write, spoofed `organization_id`, role self-escalation, audit tampering, dual-membership leakage, plus structural guards for all future tenant tables
-- [ ] 6. `packages/db`: typed clients and env validation; fill in `docs/ENV.md`
+- [x] 6. `packages/db` + `packages/validation`: generated types (`pnpm db:types`), env validation that rejects secret keys, typed `createOrganization`/`listMyMemberships`, error-code mapping, 49 unit tests, live-API integration test (`pnpm db:test:integration`); `docs/ENV.md`
 - [ ] 7. Web auth (email + password): sign up, sign in, sign out, session middleware, en/hi
 - [ ] 8. Web onboarding: create-organization form (React Hook Form + Zod → RPC), organization switcher
 - [ ] 9. Web dashboard shell: role-based sidebar and bottom nav, loading/empty/error states, INR and IST formatting

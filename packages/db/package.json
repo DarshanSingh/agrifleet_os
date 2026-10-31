@@ -1,0 +1,30 @@
+{
+  "name": "@agrifleet/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed Supabase access for AgriFleet OS: generated types, env validation, RPC wrappers. Publishable key only.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.js"
+  },
+  "dependencies": {
+    "@agrifleet/domain": "workspace:*",
+    "@agrifleet/validation": "workspace:*",
+    "@supabase/supabase-js": "2.118.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@agrifleet/config": "workspace:*",
+    "@types/node": "22.20.5",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}
