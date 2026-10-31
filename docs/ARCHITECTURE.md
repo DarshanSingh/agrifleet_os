@@ -80,6 +80,27 @@ Other guarantees enforced in the database:
 - Machine categories and billing units are org-configurable tables, not enums.
 - Timestamps are stored in UTC and displayed in Asia/Kolkata, using Indian date format.
 
+### Rules for every new tenant table (enforced by tests)
+
+`supabase/tests/database/003_tenant_isolation.test.sql` checks every table in `public` that has
+an `organization_id` column, including tables added by future modules. CI fails unless the
+table has:
+
+1. RLS enabled.
+2. A `SELECT` policy built on `private.is_member(...)` or `private.has_role(...)`.
+3. A foreign key from `organization_id` to `organizations`.
+4. An index with `organization_id` as the leading column.
+5. `organization_id NOT NULL`. Only `audit_logs` may be null, for platform events.
+
+Across the whole `public` schema, the same file also fails CI if there is:
+
+- a policy with `USING (true)` or `WITH CHECK (true)`
+- a policy that names `anon`, or that applies to `PUBLIC`
+- a function `anon` can execute
+- a table-wide `UPDATE` grant on `organization_members`, `audit_logs` or `platform_admins`
+
+A probe migration with a deliberately careless `machines`/`jobs` table set off all of these checks.
+
 ## Authentication
 
 Milestone 1 uses Supabase email + password. Phone OTP comes later, once an SMS provider
