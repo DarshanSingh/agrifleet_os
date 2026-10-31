@@ -12,6 +12,9 @@ Multi-tenant B2B SaaS for agricultural machinery owners and fleet businesses in 
 - Docker, for the local Supabase stack (`pnpm db:start`, `pnpm db:test`)
 - Without Docker: PostgreSQL 15+ with pgTAP, for `pnpm db:test:plain`
 
+Local Supabase uses ports 55320–55329 (API 55321, DB 55322, Studio 55323, mail 55324),
+shifted from the CLI defaults (543xx) to avoid clashes with other local projects.
+
 ## Commands
 
 | Command          | What it does                                                       |
