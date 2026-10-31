@@ -34,6 +34,25 @@ Business logic lives in `packages/domain` and database functions, never in UI co
 - **Role-based navigation is presentation only.** The permission matrix in `packages/domain`
   decides what is shown; RLS and server checks decide what is allowed.
 
+### Core tables (migration `20261031160000_core_tenancy`)
+
+| Table                  | Who can read                                                 | Who can write from a client                                                    |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `profiles`             | Yourself; owner/admin/fleet manager of an org you belong to  | Your own `full_name`, `phone`, `preferred_locale`                              |
+| `organizations`        | Active members                                               | Owner/admin: `name`, `state_code`, `district`, `default_locale` only           |
+| `organization_members` | Your own rows; owner/admin/fleet manager see the full roster | Nobody (RPCs only)                                                             |
+| `platform_admins`      | Only your own row                                            | Nobody (SQL by project owner)                                                  |
+| `audit_logs`           | Owner/admin of that org                                      | Nobody (`private.write_audit` only; update/delete/truncate blocked by trigger) |
+
+Other guarantees enforced in the database:
+
+- Every org keeps at least one active owner. Demoting, suspending or removing the last
+  owner fails, and so does deleting the auth user who is the sole owner.
+- A membership can't be moved to another org or user.
+- A suspended member loses all access to that org immediately.
+- Operators can't see colleagues' profiles (phone numbers).
+- `anon` has no privileges on any public table.
+
 ## Data conventions
 
 - UUID primary keys. Clients may generate them so offline entries can sync idempotently.
@@ -52,8 +71,12 @@ and a DLT-registered template are chosen. That is a paid service and needs owner
 ## Testing
 
 - Unit tests for `packages/*` run in Vitest with `TZ=Asia/Kolkata` pinned.
-- Database tests cover cross-tenant reads and writes, spoofed `organization_id`, and role
-  self-escalation. Run them with `supabase test db`.
+- Database tests are pgTAP files in `supabase/tests/database/`. They cover cross-tenant reads
+  and writes, spoofed `organization_id`, role self-escalation and grants.
+  - With Docker: `pnpm db:start`, then `pnpm db:test`.
+  - Without Docker (CI): `pnpm db:test:plain`, against any Postgres 15+ that has pgTAP. It loads
+    `scripts/db/supabase-shim.sql`, a stand-in for Supabase's `auth` schema and API roles,
+    into a throwaway database. The shim is never applied to a real project.
 - Playwright end-to-end tests run for web against a local Supabase stack.
 
 ## Deferred decisions (need approval)

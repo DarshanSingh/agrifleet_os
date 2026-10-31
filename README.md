@@ -9,7 +9,8 @@ Multi-tenant B2B SaaS for agricultural machinery owners and fleet businesses in 
 
 - Node.js 22.12+ (`.nvmrc`)
 - pnpm 10.28 (`corepack enable` picks it up from `packageManager`)
-- Docker, for the local Supabase stack (from Milestone 1, task 3 onward)
+- Docker, for the local Supabase stack (`pnpm db:start`, `pnpm db:test`)
+- Without Docker: PostgreSQL 15+ with pgTAP, for `pnpm db:test:plain`
 
 ## Commands
 
