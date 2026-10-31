@@ -20,3 +20,4 @@ export {
   type Membership,
   type Organization,
 } from "./organizations";
+export { authErrorKey } from "./auth-errors";
