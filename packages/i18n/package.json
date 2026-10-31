@@ -1,0 +1,26 @@
+{
+  "name": "@agrifleet/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "English and Hindi message catalogs for AgriFleet OS.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@agrifleet/config": "workspace:*",
+    "@agrifleet/db": "workspace:*",
+    "@agrifleet/domain": "workspace:*",
+    "@agrifleet/validation": "workspace:*",
+    "@types/node": "22.20.5",
+    "eslint": "10.14.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}

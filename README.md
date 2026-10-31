@@ -26,6 +26,15 @@ shifted from the CLI defaults (543xx) to avoid clashes with other local projects
 | `pnpm check`     | Prettier check + lint + typecheck + test. Run before every commit. |
 | `pnpm format`    | Apply Prettier                                                     |
 
+## Run the web app (local)
+
+```bash
+pnpm db:start                          # local Supabase
+cp apps/web/.env.example apps/web/.env.local
+# paste API URL + publishable/anon key from `pnpm db:start` into apps/web/.env.local
+pnpm dev:web                           # http://localhost:3000
+```
+
 ## Layout
 
 ```

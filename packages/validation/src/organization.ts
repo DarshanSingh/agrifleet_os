@@ -61,6 +61,17 @@ export const createOrganizationSchema = z.object({
   defaultLocale: z.enum(LOCALES, { error: "validation.org.locale.invalid" }).default("hi"),
 });
 
+/** Every i18n key this module can emit (checked against the catalogs in tests). */
+export const ORG_VALIDATION_KEYS = [
+  "validation.org.name.required",
+  "validation.org.name.tooShort",
+  "validation.org.name.tooLong",
+  "validation.org.slug.invalid",
+  "validation.org.stateCode.invalid",
+  "validation.org.district.tooLong",
+  "validation.org.locale.invalid",
+] as const;
+
 /** What a form collects (all optional fields may be blank strings). */
 export type CreateOrganizationFormValues = z.input<typeof createOrganizationSchema>;
 /** Clean values ready to send to the database. */

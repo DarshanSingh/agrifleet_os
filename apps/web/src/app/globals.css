@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Mirrors packages/ui-tokens (kept in sync by src/lib/tokens.test.ts). */
+@theme {
+  --color-brand: #00a86b;
+  --color-brand-dark: #075c42;
+  --color-brand-darker: #053f2e;
+  --color-brand-tint: #e6f6ef;
+
+  --color-canvas: #f6f8f7;
+  --color-surface: #ffffff;
+  --color-line: #d5ded9;
+  --color-line-strong: #7d8c84;
+
+  --color-ink: #0f1a14;
+  --color-ink-muted: #4a5a51;
+  --color-on-brand: #ffffff;
+
+  --color-danger: #b42318;
+  --color-danger-tint: #fef3f2;
+  --color-warning: #93370d;
+  --color-warning-tint: #fffaeb;
+  --color-success: #075c42;
+  --color-success-tint: #e6f6ef;
+
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Nirmala UI",
+    sans-serif;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Devanagari needs a little more line height than Latin to stay readable. */
+:lang(hi) {
+  line-height: 1.65;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

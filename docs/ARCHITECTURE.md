@@ -122,6 +122,30 @@ A probe migration with a deliberately careless `machines`/`jobs` table set off a
 Milestone 1 uses Supabase email + password. Phone OTP comes later, once an SMS provider
 and a DLT-registered template are chosen. That is a paid service and needs owner approval.
 
+## Web app (`apps/web`)
+
+- **Next.js 16 App Router.** Session refresh runs in `src/proxy.ts`. Next 16 renamed
+  `middleware.ts` to `proxy.ts`.
+- **`@supabase/ssr` cookies.** The proxy forwards the library's no-store cache headers, so a CDN
+  never caches one user's session for another.
+- **Fast path:** with no auth cookie, the proxy makes no network call.
+- **Auth outage:** if the auth server can't be reached, the request passes through instead of
+  bouncing signed-in users to `/login`.
+- **The proxy is not the security boundary.** Every page and server action verifies the user
+  again with `getClaims()`, and RLS decides what data comes back.
+- **Server actions** (`src/app/actions/auth.ts`) re-validate every input with the shared Zod
+  schemas. They return i18n keys and log only error codes, never the email, password or the
+  raw message.
+- **Safe redirects:** `?next=` values pass through `safeNextPath()`, which allows only same-site
+  relative paths.
+- **No account enumeration:** when email confirmation is on, sign-up looks the same whether or
+  not the email already exists.
+- **Language:** a cookie (`af_locale`) holds the choice, falling back to the browser's
+  `Accept-Language` and then Hindi. Signed-in users' choice is also saved to their profile.
+- **Low bandwidth:** system fonts with Devanagari fallbacks, so no web-font download.
+- **Security headers:** X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS.
+  A nonce-based CSP is deferred until third-party scripts (payments, monitoring) are known.
+
 ## Testing
 
 - Unit tests for `packages/*` run in Vitest with `TZ=Asia/Kolkata` pinned.
