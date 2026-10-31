@@ -75,3 +75,12 @@ export async function addMember(email: string, slug: string, role: string) {
     if (res.rowCount !== 1) throw new Error(`could not add ${role} to ${slug}`);
   });
 }
+
+/**
+ * Pages under the signed-in shell stream (they have a loading skeleton), so
+ * Next.js keeps HTTP 200 even when it renders not-found. Assert what the user
+ * sees: the 404 screen and none of the business's content.
+ */
+export async function expectNotFound(page: Page) {
+  await expect(page.getByText("Page not found")).toBeVisible();
+}

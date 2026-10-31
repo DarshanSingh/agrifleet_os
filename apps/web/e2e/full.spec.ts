@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { addMember, createBusiness, newIdentity, signIn, signOut, signUp } from "./helpers";
+import {
+  addMember,
+  createBusiness,
+  expectNotFound,
+  newIdentity,
+  signIn,
+  signOut,
+  signUp,
+} from "./helpers";
 
 // Requires the local Supabase stack (pnpm e2e sets E2E_DB_URL and the app env).
 
@@ -33,7 +41,7 @@ test("sign up -> create business -> dashboard -> sign out -> sign in returns to 
 
 test("wrong password shows a clear error and no session", async ({ page }) => {
   await signIn(page, { ...owner, password: "WrongPass123" });
-  await expect(page.getByRole("alert")).toContainText("don't match");
+  await expect(page.getByText("That email and password don't match. Try again.")).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });
 
@@ -81,8 +89,9 @@ test("operator sees only field work and cannot open finance by URL", async ({ pa
     await expect(nav.getByRole("link", { name: new RegExp(hidden) })).toHaveCount(0);
   }
 
-  const res = await page.goto(`/o/${owner.slug}/finance`);
-  expect(res?.status()).toBe(404);
+  await page.goto(`/o/${owner.slug}/finance`);
+  await expectNotFound(page);
+  await expect(page.getByText("Finance is coming soon")).toHaveCount(0);
 });
 
 test("accountant sees money screens but not staff or settings", async ({ page, browser }) => {
@@ -96,8 +105,10 @@ test("accountant sees money screens but not staff or settings", async ({ page, b
   const nav = page.getByRole("navigation", { name: "Main navigation" }).first();
   await expect(nav.getByRole("link", { name: /Finance/ })).toBeVisible();
   await expect(nav.getByRole("link", { name: /Settings/ })).toHaveCount(0);
-  expect((await page.goto(`/o/${owner.slug}/settings`))?.status()).toBe(404);
-  expect((await page.goto(`/o/${owner.slug}/finance`))?.status()).toBe(200);
+  await page.goto(`/o/${owner.slug}/settings`);
+  await expectNotFound(page);
+  await page.goto(`/o/${owner.slug}/finance`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Finance is coming soon");
 });
 
 test("another business's URL is a 404, not a leak", async ({ page }) => {
@@ -105,8 +116,8 @@ test("another business's URL is a 404, not a leak", async ({ page }) => {
   await signUp(page, outsider);
   await createBusiness(page, outsider);
 
-  const res = await page.goto(`/o/${owner.slug}/dashboard`);
-  expect(res?.status()).toBe(404);
+  await page.goto(`/o/${owner.slug}/dashboard`);
+  await expectNotFound(page);
   await expect(page.getByText(owner.business)).toHaveCount(0);
 });
 
