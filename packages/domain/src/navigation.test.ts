@@ -45,7 +45,16 @@ describe("nav config integrity", () => {
 describe("navigationFor", () => {
   it("shows only built screens by default", () => {
     for (const role of ORG_ROLES) {
-      const built = ["dashboard", "jobs", "machines", "customers", "members"];
+      const built = [
+        "dashboard",
+        "jobs",
+        "machines",
+        "fuel",
+        "maintenance",
+        "customers",
+        "finance",
+        "members",
+      ];
       const expected = navigationFor(role, { includePlanned: true })
         .map((i) => i.id)
         .filter((id) => built.includes(id));

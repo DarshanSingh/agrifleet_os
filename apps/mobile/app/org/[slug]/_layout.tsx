@@ -57,6 +57,8 @@ export default function OrgLayout() {
       <Tabs.Screen name="module/[id]" options={{ href: null }} />
       <Tabs.Screen name="log-work" options={{ href: null }} />
       <Tabs.Screen name="job/[id]" options={{ href: null }} />
+      <Tabs.Screen name="add-fuel" options={{ href: null }} />
+      <Tabs.Screen name="report-breakdown" options={{ href: null }} />
     </Tabs>
   );
 }

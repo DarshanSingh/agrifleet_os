@@ -4,6 +4,7 @@ import { translator, type Locale } from "@agrifleet/i18n";
 import { catalogNameSchema } from "@agrifleet/validation";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
+import { addExpenseCategoryAction, setExpenseCategoryActiveAction } from "@/app/actions/costs";
 import { addCatalogItemAction, setCatalogItemActiveAction } from "@/app/actions/machines";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,8 @@ interface Props {
   locale: Locale;
   orgId: string;
   slug: string;
-  kind: "category" | "unit";
+  /** Machine types, billing units, or expense heads. */
+  kind: "category" | "unit" | "expense";
   title: string;
   newLabel: string;
   items: readonly CatalogRow[];
@@ -43,7 +45,11 @@ export function CatalogEditor({ locale, orgId, slug, kind, title, newLabel, item
       return;
     }
     startAdding(async () => {
-      const res = await addCatalogItemAction(orgId, slug, kind, parsed.data).catch(() => ({
+      const res = await (
+        kind === "expense"
+          ? addExpenseCategoryAction(orgId, slug, parsed.data)
+          : addCatalogItemAction(orgId, slug, kind, parsed.data)
+      ).catch(() => ({
         ok: false as const,
         formError: "errors.unknown",
       }));
@@ -57,12 +63,14 @@ export function CatalogEditor({ locale, orgId, slug, kind, title, newLabel, item
   const toggle = async (row: CatalogRow) => {
     setError(undefined);
     setBusyId(row.id);
-    const res = await setCatalogItemActiveAction(orgId, slug, kind, row.id, !row.active).catch(
-      () => ({
-        ok: false as const,
-        formError: "errors.unknown",
-      }),
-    );
+    const res = await (
+      kind === "expense"
+        ? setExpenseCategoryActiveAction(orgId, slug, row.id, !row.active)
+        : setCatalogItemActiveAction(orgId, slug, kind, row.id, !row.active)
+    ).catch(() => ({
+      ok: false as const,
+      formError: "errors.unknown",
+    }));
     setBusyId(undefined);
     if (res.ok) router.refresh();
     else setError(res.formError);

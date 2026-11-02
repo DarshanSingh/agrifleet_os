@@ -2,9 +2,16 @@ import { DbError } from "@agrifleet/db";
 import { Outbox, type KeyValueStore, type OutboxEntry } from "@/lib/outbox";
 
 const mockCreateJob = jest.fn();
+const mockCreateFuel = jest.fn();
+const mockCreateMaintenance = jest.fn();
 jest.mock("@agrifleet/db", () => {
   const actual = jest.requireActual("@agrifleet/db");
-  return { ...actual, createJob: (...a: unknown[]) => mockCreateJob(...a) };
+  return {
+    ...actual,
+    createJob: (...a: unknown[]) => mockCreateJob(...a),
+    createFuel: (...a: unknown[]) => mockCreateFuel(...a),
+    createMaintenance: (...a: unknown[]) => mockCreateMaintenance(...a),
+  };
 });
 
 class MemoryStore implements KeyValueStore {
@@ -32,7 +39,11 @@ const values = (n: number): OutboxEntry["values"] => ({
 });
 const client = {} as never;
 
-beforeEach(() => mockCreateJob.mockReset());
+beforeEach(() => {
+  mockCreateJob.mockReset();
+  mockCreateFuel.mockReset();
+  mockCreateMaintenance.mockReset();
+});
 
 test("keeps entries per user and syncs them, removing only confirmed ones", async () => {
   const store = new MemoryStore();
@@ -95,4 +106,37 @@ test("adding the same entry twice keeps one", async () => {
   await a.add(ORG, values(1));
   await a.add(ORG, values(1));
   expect(await a.list()).toHaveLength(1);
+});
+
+test("diesel and breakdown entries go to their own tables; old entries count as jobs", async () => {
+  const store = new MemoryStore();
+  const a = new Outbox(store, "u");
+  const fuel = {
+    id: "00000000-0000-4000-8000-0000000000f1",
+    clientCreatedAt: "2026-11-02T06:00:00.000Z",
+    machineId: "m",
+    filledOn: "2026-11-02",
+    litres: "40",
+  };
+  const breakdown = {
+    id: "00000000-0000-4000-8000-0000000000b1",
+    clientCreatedAt: "2026-11-02T06:00:00.000Z",
+    machineId: "m",
+    reportedOn: "2026-11-02",
+    description: "Knotter",
+  };
+  await a.add(ORG, fuel, "fuel");
+  await a.add(ORG, breakdown, "breakdown");
+  // An entry saved by the previous app version (no kind).
+  const raw = JSON.parse((await store.getItem("af_outbox_u")) ?? "[]") as object[];
+  raw.push({ id: values(9).id, orgId: ORG, values: values(9), state: "pending", attempts: 0 });
+  await store.setItem("af_outbox_u", JSON.stringify(raw));
+
+  mockCreateFuel.mockResolvedValue({});
+  mockCreateMaintenance.mockResolvedValue({});
+  mockCreateJob.mockResolvedValue({});
+  expect(await a.sync(client)).toEqual({ synced: 3, waiting: 0, failed: 0 });
+  expect(mockCreateFuel).toHaveBeenCalledWith(client, ORG, fuel);
+  expect(mockCreateMaintenance).toHaveBeenCalledWith(client, ORG, breakdown);
+  expect(mockCreateJob).toHaveBeenCalledWith(client, ORG, values(9));
 });

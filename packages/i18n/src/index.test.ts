@@ -1,5 +1,9 @@
 import {
   BILLING_UNIT_CODES,
+  EXPENSE_CATEGORY_CODES,
+  MAINTENANCE_KINDS,
+  MAINTENANCE_STATUSES,
+  PAYMENT_MODES,
   JOB_STATUSES,
   MACHINE_CATEGORY_CODES,
   MACHINE_STATUSES,
@@ -11,6 +15,7 @@ import { DB_ERROR_MESSAGE_KEYS } from "@agrifleet/db";
 import {
   AUTH_VALIDATION_KEYS,
   ORG_VALIDATION_KEYS,
+  COST_VALIDATION_KEYS,
   CUSTOMER_VALIDATION_KEYS,
   JOB_VALIDATION_KEYS,
   MACHINE_VALIDATION_KEYS,
@@ -56,6 +61,11 @@ describe("every key used by other packages exists", () => {
     ...BILLING_UNIT_CODES.map((c) => `machines.unit.${c}`),
     ...MACHINE_STATUSES.map((s) => `machines.status.${s}`),
     ...CUSTOMER_VALIDATION_KEYS,
+    ...COST_VALIDATION_KEYS,
+    ...EXPENSE_CATEGORY_CODES.map((c) => `expenses.category.${c}`),
+    ...PAYMENT_MODES.map((m) => `expenses.mode.${m}`),
+    ...MAINTENANCE_KINDS.map((k) => `maintenance.kind.${k}`),
+    ...MAINTENANCE_STATUSES.map((s) => `maintenance.status.${s}`),
     ...JOB_VALIDATION_KEYS,
     ...JOB_STATUSES.map((s) => `jobs.status.${s}`),
   ];

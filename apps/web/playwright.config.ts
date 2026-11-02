@@ -30,7 +30,7 @@ export default defineConfig({
       ? [
           {
             name: "full-desktop",
-            testMatch: /(full|team|machines|jobs)\.spec\.ts/,
+            testMatch: /(full|team|machines|jobs|costs)\.spec\.ts/,
             use: { ...devices["Desktop Chrome"] },
           },
           {

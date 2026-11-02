@@ -69,3 +69,22 @@ export {
   type JobFilter,
   type JobTotals,
 } from "./jobs";
+export {
+  addExpenseCategory,
+  createExpense,
+  createFuel,
+  createMaintenance,
+  getMaintenance,
+  listExpenseCategories,
+  listExpenses,
+  listFuel,
+  listMaintenance,
+  setExpenseCategoryActive,
+  updateMaintenance,
+  voidExpense,
+  voidFuel,
+  voidMaintenance,
+  type Expense,
+  type FuelLog,
+  type MaintenanceRecord,
+} from "./costs";

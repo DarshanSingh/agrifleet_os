@@ -1,23 +1,38 @@
-import { createJob, DB_ERROR_MESSAGE_KEYS, DbError, type AgriFleetClient } from "@agrifleet/db";
-import type { JobFormValues } from "@agrifleet/validation";
+import {
+  createFuel,
+  createJob,
+  createMaintenance,
+  DB_ERROR_MESSAGE_KEYS,
+  DbError,
+  type AgriFleetClient,
+} from "@agrifleet/db";
+import type { FuelFormValues, JobFormValues, MaintenanceFormValues } from "@agrifleet/validation";
 
 /**
- * Offline job entries ("outbox").
+ * Offline entries ("outbox"): work done, diesel filled, breakdowns.
  *
- * An operator in a field with no signal can still log work. The entry is
+ * An operator in a field with no signal can still log them. The entry is
  * kept on the phone (encrypted device storage) with a UUID made on the phone,
  * then sent when there's a connection. Sending the same entry twice is safe:
- * the database rejects a duplicate id and createJob returns the existing job.
+ * the database rejects a duplicate id and the create call returns the existing row.
  *
  * Entries are only removed after the server confirms them, or when the person
  * removes one themselves. A rejected entry (e.g. the machine was retired) stays
  * visible with the reason, so nothing disappears silently.
  */
 
+export type OutboxKind = "job" | "fuel" | "breakdown";
+
+type Offline<T> = T & { id: string; clientCreatedAt: string };
+export type OutboxValues =
+  Offline<JobFormValues> | Offline<FuelFormValues> | Offline<MaintenanceFormValues>;
+
 export interface OutboxEntry {
   readonly id: string;
   readonly orgId: string;
-  readonly values: JobFormValues & { id: string; clientCreatedAt: string };
+  /** Missing on entries saved before diesel/breakdowns existed: those are jobs. */
+  readonly kind?: OutboxKind;
+  readonly values: OutboxValues;
   readonly state: "pending" | "failed";
   /** i18n key of the last rejection reason. */
   readonly error?: string;
@@ -90,11 +105,18 @@ export class Outbox {
     });
   }
 
-  add(orgId: string, values: OutboxEntry["values"]): Promise<OutboxEntry> {
+  add(orgId: string, values: OutboxValues, kind: OutboxKind = "job"): Promise<OutboxEntry> {
     return this.locked(async () => {
       const all = await this.read();
       if (all.length >= MAX_OUTBOX) throw new Error("outbox_full");
-      const entry: OutboxEntry = { id: values.id, orgId, values, state: "pending", attempts: 0 };
+      const entry: OutboxEntry = {
+        id: values.id,
+        orgId,
+        kind,
+        values,
+        state: "pending",
+        attempts: 0,
+      };
       await this.write([...all.filter((e) => e.id !== entry.id), entry]);
       return entry;
     });
@@ -120,7 +142,7 @@ export class Outbox {
           continue;
         }
         try {
-          await createJob(client, e.orgId, e.values);
+          await send(client, e);
           synced += 1;
         } catch (err) {
           const code = err instanceof DbError ? err.code : "network";
@@ -146,5 +168,16 @@ export class Outbox {
         failed: keep.filter((e) => e.state === "failed").length,
       };
     });
+  }
+}
+
+function send(client: AgriFleetClient, e: OutboxEntry): Promise<unknown> {
+  switch (e.kind ?? "job") {
+    case "fuel":
+      return createFuel(client, e.orgId, e.values as FuelFormValues);
+    case "breakdown":
+      return createMaintenance(client, e.orgId, e.values as MaintenanceFormValues);
+    default:
+      return createJob(client, e.orgId, e.values as JobFormValues);
   }
 }

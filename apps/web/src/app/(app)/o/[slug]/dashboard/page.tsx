@@ -9,6 +9,10 @@ import {
   todayIST,
 } from "@agrifleet/domain";
 import { farmerLabel, JOB_STATUS_STYLE, jobStatusLabel } from "@/lib/jobs-view";
+import { CostCard } from "@/components/costs/cost-card";
+import { loadCostSummary } from "@/lib/cost-summary";
+import { periodRange } from "@/lib/period";
+import { listMaintenance } from "@agrifleet/db";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavIcon } from "@/components/shell/nav-icon";
@@ -57,6 +61,20 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   const showMoney =
     hasPermission(membership.role, "jobs:manage") || hasPermission(membership.role, "finance:view");
   const jobsHref = `/o/${slug}/jobs`;
+  const can = (p: Parameters<typeof hasPermission>[1]) => hasPermission(membership.role, p);
+  const [costs, openRepairs] = await Promise.all([
+    loadCostSummary(supabase, membership.organizationId, periodRange("thisMonth"), can).catch(
+      () => null,
+    ),
+    can("maintenance:view")
+      ? listMaintenance(supabase, membership.organizationId, { status: "open" }).then(
+          (d) => d.length,
+          () => null,
+        )
+      : Promise.resolve(null),
+  ]);
+  // A full money picture (incl. profit) only for roles that see every cost.
+  const fullMoney = costs !== null && costs.show.expenses && costs.show.repairs;
   const canManageMachines = hasPermission(membership.role, "machines:manage");
   const machinesHref = `/o/${slug}/machines`;
 
@@ -212,6 +230,27 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
             </>
           ) : null}
         </section>
+      ) : null}
+
+      {openRepairs ? (
+        <Link
+          href={`/o/${slug}/maintenance`}
+          className="rounded-[var(--radius-card)] border border-warning/40 bg-warning-tint px-5 py-4 font-semibold text-ink hover:border-brand-dark"
+          data-testid="open-repairs"
+        >
+          {t("dashboard.maintenance.open", { count: openRepairs })} →
+        </Link>
+      ) : null}
+
+      {fullMoney && costs ? (
+        <CostCard
+          t={t}
+          locale={locale}
+          title={t("dashboard.costs.title")}
+          summary={costs.summary}
+          show={costs.show}
+          testId="dashboard-costs"
+        />
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2">

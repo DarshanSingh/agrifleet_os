@@ -84,7 +84,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "fuel",
     section: "operations",
     anyOf: ["fuel:view", "fuel:log"],
-    status: "planned",
+    status: "available",
     mobilePriority: 3,
   },
   {
@@ -94,7 +94,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "wrench",
     section: "operations",
     anyOf: ["maintenance:view", "maintenance:log"],
-    status: "planned",
+    status: "available",
     mobilePriority: 4,
   },
   {
@@ -123,7 +123,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "wallet",
     section: "finance",
     anyOf: ["finance:view"],
-    status: "planned",
+    status: "available",
     mobilePriority: 6,
   },
   {

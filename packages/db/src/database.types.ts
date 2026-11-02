@@ -135,6 +135,193 @@ export type Database = {
           },
         ];
       };
+      expense_categories: {
+        Row: {
+          active: boolean;
+          code: string | null;
+          created_at: string;
+          id: string;
+          name: string | null;
+          organization_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string | null;
+          organization_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string | null;
+          organization_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_categories_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          amount_paise: number;
+          category_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          machine_id: string | null;
+          notes: string | null;
+          organization_id: string;
+          paid_to: string | null;
+          payment_mode: string | null;
+          spent_on: string;
+          updated_at: string;
+          voided_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          category_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          machine_id?: string | null;
+          notes?: string | null;
+          organization_id: string;
+          paid_to?: string | null;
+          payment_mode?: string | null;
+          spent_on?: string;
+          updated_at?: string;
+          voided_at?: string | null;
+        };
+        Update: {
+          amount_paise?: number;
+          category_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          machine_id?: string | null;
+          notes?: string | null;
+          organization_id?: string;
+          paid_to?: string | null;
+          payment_mode?: string | null;
+          spent_on?: string;
+          updated_at?: string;
+          voided_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_category_same_org";
+            columns: ["category_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "expenses_machine_same_org";
+            columns: ["machine_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "machines";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "expenses_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      fuel_logs: {
+        Row: {
+          amount_paise: number | null;
+          client_created_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          filled_on: string;
+          id: string;
+          litres: number;
+          machine_id: string;
+          meter_reading: number | null;
+          notes: string | null;
+          operator_id: string | null;
+          organization_id: string;
+          station: string | null;
+          updated_at: string;
+          voided_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise?: number | null;
+          client_created_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          filled_on?: string;
+          id?: string;
+          litres: number;
+          machine_id: string;
+          meter_reading?: number | null;
+          notes?: string | null;
+          operator_id?: string | null;
+          organization_id: string;
+          station?: string | null;
+          updated_at?: string;
+          voided_at?: string | null;
+        };
+        Update: {
+          amount_paise?: number | null;
+          client_created_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          filled_on?: string;
+          id?: string;
+          litres?: number;
+          machine_id?: string;
+          meter_reading?: number | null;
+          notes?: string | null;
+          operator_id?: string | null;
+          organization_id?: string;
+          station?: string | null;
+          updated_at?: string;
+          voided_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "fuel_logs_machine_same_org";
+            columns: ["machine_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "machines";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "fuel_logs_operator_same_org";
+            columns: ["organization_id", "operator_id"];
+            isOneToOne: false;
+            referencedRelation: "organization_members";
+            referencedColumns: ["organization_id", "user_id"];
+          },
+          {
+            foreignKeyName: "fuel_logs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       jobs: {
         Row: {
           amount_paise: number | null;
@@ -357,6 +544,76 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "billing_units";
             referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
+      maintenance_records: {
+        Row: {
+          client_created_at: string | null;
+          cost_paise: number | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          fixed_on: string | null;
+          id: string;
+          kind: string;
+          machine_id: string;
+          organization_id: string;
+          reported_on: string;
+          status: string;
+          updated_at: string;
+          vendor: string | null;
+          voided_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_created_at?: string | null;
+          cost_paise?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          fixed_on?: string | null;
+          id?: string;
+          kind?: string;
+          machine_id: string;
+          organization_id: string;
+          reported_on?: string;
+          status?: string;
+          updated_at?: string;
+          vendor?: string | null;
+          voided_at?: string | null;
+        };
+        Update: {
+          client_created_at?: string | null;
+          cost_paise?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          fixed_on?: string | null;
+          id?: string;
+          kind?: string;
+          machine_id?: string;
+          organization_id?: string;
+          reported_on?: string;
+          status?: string;
+          updated_at?: string;
+          vendor?: string | null;
+          voided_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_machine_same_org";
+            columns: ["machine_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "machines";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "maintenance_records_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
           },
         ];
       };

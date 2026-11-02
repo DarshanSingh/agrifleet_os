@@ -139,6 +139,28 @@ Other guarantees enforced in the database:
   `/jobs/<id>` (start, finish with quantity, cancel, reopen), `/jobs/<id>/edit`. Money is shown to
   managers and finance roles only. Dashboard shows today's jobs, open jobs and this month's work.
 
+### Diesel, maintenance and expenses (migration `20261102040000_fuel_maintenance_expenses`)
+
+- **Diesel** (`fuel_logs`): machine, litres `numeric(10,2)`, optional ₹ (own tank = empty),
+  hour-meter/odometer reading, pump. Owner/admin/fleet manager/accountant read all; operators
+  read and add only their own fill-ups. Entries are never edited, only voided.
+- **Maintenance** (`maintenance_records`): breakdown / service / repair, open → fixed, cost,
+  workshop. Operators can only report a breakdown (no cost, not fixed) and see their own
+  reports; managers do the rest. A trigger keeps the machine's status in step: an open
+  breakdown or repair puts it "in repair", fixing the last one puts it back to "working".
+- **Expenses**: per-org expense heads (10 built-ins + custom, hideable), amount, optional
+  machine, paid to, payment mode (cash/UPI/bank/udhaar). Owner, admin and accountant only.
+- **Void, don't delete**: a wrong entry gets `voided_at` (one-way; voided rows are frozen),
+  stays visible on request and is left out of every total.
+- **Profit**: work done (done jobs) − diesel − repairs − expenses, per machine (machine page)
+  and per business (dashboard), this month. Rows a role can't see are left out, and profit only
+  shows to roles that see every cost (owner, admin).
+- **Audit**: `fuel_log.*`, `maintenance.*`, `expense.*` with amounts only, no free text.
+- **Offline (mobile)**: diesel and breakdowns use the same encrypted outbox as jobs (entry
+  `kind`), with phone-made ids and idempotent sync.
+- Web: `/fuel`, `/maintenance` (open/fixed tabs, detail, update), `/finance` (expenses, heads at
+  `/finance/categories`). Lists filter by this month / last month / all and by machine.
+
 ## Data conventions
 
 - UUID primary keys. Clients may generate them so offline entries can sync idempotently.

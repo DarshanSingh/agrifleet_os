@@ -64,8 +64,8 @@ test("owner sees every module; planned ones are marked Soon", async ({ page }) =
   ]) {
     await expect(nav.getByRole("link", { name: new RegExp(item) })).toBeVisible();
   }
-  await nav.getByRole("link", { name: /Finance/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Finance is coming soon");
+  await nav.getByRole("link", { name: /Reports/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reports is coming soon");
 });
 
 test("operator sees only field work and cannot open finance by URL", async ({ page, browser }) => {
@@ -91,7 +91,7 @@ test("operator sees only field work and cannot open finance by URL", async ({ pa
 
   await page.goto(`/o/${owner.slug}/finance`);
   await expectNotFound(page);
-  await expect(page.getByText("Finance is coming soon")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Expenses" })).toHaveCount(0);
 });
 
 test("accountant sees money screens but not staff or settings", async ({ page, browser }) => {
@@ -108,7 +108,7 @@ test("accountant sees money screens but not staff or settings", async ({ page, b
   await page.goto(`/o/${owner.slug}/settings`);
   await expectNotFound(page);
   await page.goto(`/o/${owner.slug}/finance`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Finance is coming soon");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Expenses");
 });
 
 test("another business's URL is a 404, not a leak", async ({ page }) => {

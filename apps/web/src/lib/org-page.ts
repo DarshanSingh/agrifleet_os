@@ -31,3 +31,16 @@ export function safeReturnTo(slug: string, raw: unknown): string | undefined {
     ? raw
     : undefined;
 }
+
+/** Like orgPage, but any one of the permissions is enough (e.g. view or log). */
+export async function orgPageAny(slug: string, permissions: readonly Permission[]) {
+  const { membership } = await getOrgContext(slug);
+  if (!permissions.some((p) => hasPermission(membership.role, p))) notFound();
+  const { supabase, user } = await getSessionContext();
+  return {
+    membership,
+    supabase,
+    userId: user.id,
+    can: (p: Permission) => hasPermission(membership.role, p),
+  };
+}

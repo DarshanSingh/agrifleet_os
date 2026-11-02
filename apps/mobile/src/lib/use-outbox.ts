@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useAppState } from "./app-state";
-import { Outbox, type OutboxEntry } from "./outbox";
+import { Outbox, type OutboxEntry, type OutboxKind, type OutboxValues } from "./outbox";
 import { secureStorage } from "./secure-storage";
 import { getSupabase } from "./supabase";
 
@@ -42,7 +42,11 @@ export function useOutbox(orgId: string | undefined) {
     try {
       const r = await outboxFor(userId).sync(getSupabase());
       if (r.synced > 0) {
-        await queryClient.invalidateQueries({ queryKey: ["jobs", orgId] });
+        await Promise.all(
+          ["jobs", "fuel", "maintenance"].map((k) =>
+            queryClient.invalidateQueries({ queryKey: [k, orgId] }),
+          ),
+        );
       }
     } finally {
       busy.current = false;
@@ -52,9 +56,9 @@ export function useOutbox(orgId: string | undefined) {
   }, [userId, orgId, queryClient, refresh]);
 
   const add = useCallback(
-    async (values: OutboxEntry["values"]) => {
+    async (values: OutboxValues, kind: OutboxKind = "job") => {
       if (!userId || !orgId) throw new Error("signed_out");
-      await outboxFor(userId).add(orgId, values);
+      await outboxFor(userId).add(orgId, values, kind);
       await refresh();
       void syncNow();
     },

@@ -1,5 +1,8 @@
 import { getMachine } from "@agrifleet/db";
-import { formatDateIN, statusLabelKey } from "@agrifleet/domain";
+import { formatDateIN, hasPermission, statusLabelKey } from "@agrifleet/domain";
+import { CostCard } from "@/components/costs/cost-card";
+import { loadCostSummary } from "@/lib/cost-summary";
+import { periodRange } from "@/lib/period";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,6 +31,28 @@ export default async function MachinePage({
     safe(listCatalog(supabase, membership.organizationId)),
   ]);
   if (!machine) notFound();
+  const can = (p: Parameters<typeof hasPermission>[1]) => hasPermission(membership.role, p);
+  const costs = await loadCostSummary(
+    supabase,
+    membership.organizationId,
+    { ...periodRange("thisMonth"), machineId: machine.id },
+    can,
+  ).catch(() => null);
+  const quick = [
+    can("jobs:create") ? { href: `/o/${slug}/jobs/new`, label: t("jobs.log") } : null,
+    can("fuel:log")
+      ? { href: `/o/${slug}/fuel/new?machine=${machine.id}`, label: t("fuel.add") }
+      : null,
+    can("maintenance:log")
+      ? {
+          href: `/o/${slug}/maintenance/new?machine=${machine.id}`,
+          label: can("maintenance:view") ? t("maintenance.add") : t("maintenance.report"),
+        }
+      : null,
+    can("finance:manage")
+      ? { href: `/o/${slug}/finance/new?machine=${machine.id}`, label: t("expenses.add") }
+      : null,
+  ].filter((q): q is { href: string; label: string } => q !== null);
 
   const rows: [string, string][] = [
     [
@@ -91,6 +116,31 @@ export default async function MachinePage({
           </div>
         ) : null}
       </section>
+
+      {quick.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {quick.map((q) => (
+            <Link
+              key={q.href}
+              href={q.href}
+              className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] border border-line-strong bg-surface px-4 font-semibold text-ink hover:bg-canvas"
+            >
+              + {q.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
+      {costs?.any ? (
+        <CostCard
+          t={t}
+          locale={locale}
+          title={t("machines.costs.title")}
+          summary={costs.summary}
+          show={costs.show}
+          testId="machine-costs"
+        />
+      ) : null}
 
       {!canManage ? <p className="text-sm text-ink-muted">{t("machines.readOnly")}</p> : null}
     </div>
