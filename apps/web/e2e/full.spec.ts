@@ -64,8 +64,8 @@ test("owner sees every module; planned ones are marked Soon", async ({ page }) =
   ]) {
     await expect(nav.getByRole("link", { name: new RegExp(item) })).toBeVisible();
   }
-  await nav.getByRole("link", { name: /Reports/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reports is coming soon");
+  await nav.getByRole("link", { name: /Operators/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Operators is coming soon");
 });
 
 test("operator sees only field work and cannot open finance by URL", async ({ page, browser }) => {

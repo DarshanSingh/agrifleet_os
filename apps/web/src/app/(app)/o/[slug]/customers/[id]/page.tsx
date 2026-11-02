@@ -1,5 +1,20 @@
-import { getCustomer, listCatalog, listJobs, listMachines, totalsOf } from "@agrifleet/db";
-import { formatDateIN, formatINR, formatIndianPhone } from "@agrifleet/domain";
+import {
+  getCustomer,
+  listCatalog,
+  listJobs,
+  listMachines,
+  listPayments,
+  listReceivables,
+  totalsOf,
+} from "@agrifleet/db";
+import {
+  formatDateIN,
+  formatINR,
+  formatIndianPhone,
+  paymentModeLabelKey,
+  whatsAppUrl,
+} from "@agrifleet/domain";
+import { VoidButton } from "@/components/costs/void-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,6 +49,15 @@ export default async function CustomerPage({
     safe(listCatalog(supabase, orgId)),
   ]);
   const canManage = can("customers:manage");
+  const money = can("finance:view");
+  const [dues, payments] = money
+    ? await Promise.all([
+        safe(listReceivables(supabase, orgId)).then(
+          (r) => r?.find((x) => x.customerId === id) ?? null,
+        ),
+        safe(listPayments(supabase, orgId, { customerId: id })),
+      ])
+    : [null, null];
   const totals = jobs ? totalsOf(jobs) : null;
 
   return (
@@ -103,6 +127,81 @@ export default async function CustomerPage({
           </p>
         ) : null}
       </section>
+
+      {money ? (
+        <section
+          className="rounded-[var(--radius-card)] border border-line bg-surface p-5"
+          data-testid="customer-account"
+        >
+          <h2 className="font-semibold text-ink">{t("customers.balance.title")}</h2>
+          <dl className="mt-3 grid grid-cols-3 gap-3">
+            {(
+              [
+                [t("dues.billed"), dues?.billedPaise ?? 0],
+                [t("dues.paid"), dues?.paidPaise ?? 0],
+                [t("dues.balance"), dues?.balancePaise ?? 0],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="rounded-[var(--radius-control)] bg-canvas p-3">
+                <dt className="text-sm text-ink-muted">{k}</dt>
+                <dd className="mt-1 text-xl font-bold text-ink">{formatINR(v, locale)}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {can("finance:manage") ? (
+              <Link
+                href={`/o/${slug}/finance/payments/new?customer=${customer.id}`}
+                className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] bg-brand-dark px-5 font-semibold text-on-brand hover:bg-brand-darker"
+              >
+                {t("payments.add")}
+              </Link>
+            ) : null}
+            {dues && dues.balancePaise > 0 ? (
+              <a
+                href={whatsAppUrl(
+                  customer.phone,
+                  t("dues.reminder", {
+                    name: customer.name,
+                    org: membership.organizationName,
+                    amount: formatINR(dues.balancePaise, locale),
+                  }),
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] bg-[#1F7A4D] px-5 font-semibold text-white hover:opacity-90"
+              >
+                {t("dues.remind")}
+              </a>
+            ) : null}
+          </div>
+          {payments && payments.length > 0 ? (
+            <ul className="mt-4 divide-y divide-line border-t border-line">
+              {payments.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span className="text-ink">
+                    <span className="font-semibold">{formatINR(p.amountPaise, locale)}</span>
+                    <span className="text-sm text-ink-muted">
+                      {" · "}
+                      {formatDateIN(p.receivedOn, locale)}
+                      {p.mode ? ` · ${t(paymentModeLabelKey(p.mode))}` : ""}
+                    </span>
+                  </span>
+                  {can("finance:manage") ? (
+                    <VoidButton
+                      locale={locale}
+                      orgId={orgId}
+                      slug={slug}
+                      kind="payment"
+                      id={p.id}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
 
       <section>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">

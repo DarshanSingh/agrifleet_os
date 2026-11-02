@@ -2,6 +2,7 @@ import { listExpenseCategories, listExpenses, listMachines } from "@agrifleet/db
 import { formatDateIN, formatINR, paymentModeLabelKey } from "@agrifleet/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FinanceTabs } from "@/components/costs/finance-tabs";
 import { ListFilter } from "@/components/costs/list-filter";
 import { VoidButton } from "@/components/costs/void-button";
 import { NavIcon } from "@/components/shell/nav-icon";
@@ -47,6 +48,7 @@ export default async function ExpensesPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <FinanceTabs t={t} slug={slug} current="expenses" />
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">

@@ -133,7 +133,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "chart",
     section: "finance",
     anyOf: ["reports:operations", "reports:financial"],
-    status: "planned",
+    status: "available",
     mobilePriority: 7,
   },
   {

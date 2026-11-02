@@ -1,4 +1,11 @@
-import { getJob, listCatalog, listMachines, listMembers, type Member } from "@agrifleet/db";
+import {
+  getJob,
+  listCatalog,
+  listMachines,
+  listMembers,
+  listPayments,
+  type Member,
+} from "@agrifleet/db";
 import { formatDateIN, formatIndianPhone, formatINR, formatQuantity } from "@agrifleet/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,6 +57,10 @@ export default async function JobPage({
     safe(listMembers(supabase, orgId)).then((m): readonly Member[] | null => m),
   ]);
   const isManager = can("jobs:manage");
+  const payments = can("finance:view")
+    ? await safe(listPayments(supabase, orgId, { jobId: job.id }))
+    : null;
+  const paidForJob = (payments ?? []).reduce((a, p) => a + p.amountPaise, 0);
   const showMoney = isManager || can("finance:view");
   const mayAct = isManager || (can("jobs:create") && job.operatorId === userId);
   const unit = catalog?.units.find((u) => u.id === job.unitId);
@@ -162,6 +173,28 @@ export default async function JobPage({
           ) : null}
         </ul>
       </section>
+
+      {payments !== null && job.status === "done" ? (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
+          <div>
+            <h2 className="font-semibold text-ink">{t("jobs.payments.title")}</h2>
+            <p className="text-ink-muted" data-testid="job-paid">
+              {t("jobs.payments.paid", { amount: formatINR(paidForJob, locale) })}
+              {job.amountPaise !== null && !job.customerId
+                ? ` · ${t("jobs.payments.balance", { amount: formatINR(job.amountPaise - paidForJob, locale) })}`
+                : ""}
+            </p>
+          </div>
+          {can("finance:manage") ? (
+            <Link
+              href={`/o/${slug}/finance/payments/new?job=${job.id}`}
+              className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] border border-line-strong bg-surface px-4 font-semibold text-ink hover:bg-canvas"
+            >
+              {t("payments.add")}
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
 
       {!isManager && mayAct ? <p className="text-sm text-ink-muted">{t("jobs.readOnly")}</p> : null}
     </div>

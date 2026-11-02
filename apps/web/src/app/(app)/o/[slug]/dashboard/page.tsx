@@ -12,7 +12,7 @@ import { farmerLabel, JOB_STATUS_STYLE, jobStatusLabel } from "@/lib/jobs-view";
 import { CostCard } from "@/components/costs/cost-card";
 import { loadCostSummary } from "@/lib/cost-summary";
 import { periodRange } from "@/lib/period";
-import { listMaintenance } from "@agrifleet/db";
+import { listMaintenance, listPayments, listReceivables } from "@agrifleet/db";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavIcon } from "@/components/shell/nav-icon";
@@ -73,6 +73,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
         )
       : Promise.resolve(null),
   ]);
+  const dues = can("finance:view")
+    ? await Promise.all([
+        listReceivables(supabase, membership.organizationId),
+        listPayments(supabase, membership.organizationId, periodRange("thisMonth")),
+      ]).then(
+        ([r, p]) => ({
+          due: r.reduce((a, x) => a + Math.max(0, x.balancePaise), 0),
+          collected: p.reduce((a, x) => a + x.amountPaise, 0),
+        }),
+        () => null,
+      )
+    : null;
   // A full money picture (incl. profit) only for roles that see every cost.
   const fullMoney = costs !== null && costs.show.expenses && costs.show.repairs;
   const canManageMachines = hasPermission(membership.role, "machines:manage");
@@ -240,6 +252,38 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
         >
           {t("dashboard.maintenance.open", { count: openRepairs })} →
         </Link>
+      ) : null}
+
+      {dues ? (
+        <section
+          aria-labelledby="dash-dues"
+          className="rounded-[var(--radius-card)] border border-line bg-surface p-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="dash-dues" className="font-semibold text-ink">
+              {t("dashboard.dues.title")}
+            </h2>
+            <Link
+              href={`/o/${slug}/finance/dues`}
+              className="text-sm font-semibold text-brand-dark underline"
+            >
+              {t("dashboard.dues.view")}
+            </Link>
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-3" data-testid="dues-stats">
+            {(
+              [
+                ["dashboard.dues.total", dues.due],
+                ["dashboard.dues.collected", dues.collected],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="rounded-[var(--radius-control)] bg-canvas p-3">
+                <dt className="text-sm text-ink-muted">{t(k)}</dt>
+                <dd className="mt-1 text-2xl font-bold text-ink">{formatINR(v, locale)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       ) : null}
 
       {fullMoney && costs ? (

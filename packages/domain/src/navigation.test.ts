@@ -53,6 +53,7 @@ describe("navigationFor", () => {
         "maintenance",
         "customers",
         "finance",
+        "reports",
         "members",
       ];
       const expected = navigationFor(role, { includePlanned: true })

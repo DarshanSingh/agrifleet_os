@@ -161,6 +161,25 @@ Other guarantees enforced in the database:
 - Web: `/fuel`, `/maintenance` (open/fixed tabs, detail, update), `/finance` (expenses, heads at
   `/finance/categories`). Lists filter by this month / last month / all and by machine.
 
+### Payments, dues and reports (migration `20261102060000_payments_receivables`)
+
+- **Payments**: money received from a customer (cash/UPI/bank, reference), optionally against
+  one job; a job's customer is filled in automatically and a mismatch is refused. Finance roles
+  (owner, admin, accountant) only. Voided, never deleted.
+- **Dues (udhaar)**: `receivables(org)` (SECURITY INVOKER, finance roles only) = done-job
+  amounts − payments, per customer, plus done jobs with no customer as their own lines. A
+  payment against a job counts for the job's current customer. Negative = paid in advance.
+- **WhatsApp reminder**: a `wa.me` link with the amount prefilled. Nothing is sent automatically
+  and no paid messaging service is used; the owner reviews and sends from their own WhatsApp.
+- **Reports** (`/reports`): per machine (jobs, work by unit, diesel litres; money columns and
+  profit for finance roles, repairs only where visible) and per operator (managers), for this
+  month / last month / all.
+- **CSV downloads** (`/reports/export?type=jobs|fuel|maintenance|expenses|payments|dues`):
+  checked like the pages (membership + permission + RLS), UTF-8 with BOM for Excel, formula
+  cells neutralised, phone numbers left out, `Cache-Control: no-store`.
+- Web: `/finance/dues`, `/finance/payments` (+ `/new?customer=` or `?job=`), customer account
+  (work, paid, due, reminder, payments), job payments, dashboard udhaar card.
+
 ## Data conventions
 
 - UUID primary keys. Clients may generate them so offline entries can sync idempotently.

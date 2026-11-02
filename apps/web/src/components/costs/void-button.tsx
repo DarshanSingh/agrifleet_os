@@ -11,7 +11,7 @@ export function VoidButton(props: {
   locale: Locale;
   orgId: string;
   slug: string;
-  kind: "fuel" | "maintenance" | "expense";
+  kind: "fuel" | "maintenance" | "expense" | "payment";
   id: string;
   label?: string;
 }) {

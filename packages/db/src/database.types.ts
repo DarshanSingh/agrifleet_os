@@ -759,6 +759,77 @@ export type Database = {
         };
         Relationships: [];
       };
+      payments: {
+        Row: {
+          amount_paise: number;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string | null;
+          id: string;
+          job_id: string | null;
+          mode: string | null;
+          notes: string | null;
+          organization_id: string;
+          received_on: string;
+          reference: string | null;
+          updated_at: string;
+          voided_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise: number;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          id?: string;
+          job_id?: string | null;
+          mode?: string | null;
+          notes?: string | null;
+          organization_id: string;
+          received_on?: string;
+          reference?: string | null;
+          updated_at?: string;
+          voided_at?: string | null;
+        };
+        Update: {
+          amount_paise?: number;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          id?: string;
+          job_id?: string | null;
+          mode?: string | null;
+          notes?: string | null;
+          organization_id?: string;
+          received_on?: string;
+          reference?: string | null;
+          updated_at?: string;
+          voided_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_customer_same_org";
+            columns: ["customer_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "payments_job_same_org";
+            columns: ["job_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "jobs";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "payments_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       platform_admins: {
         Row: {
           created_at: string;
@@ -888,6 +959,18 @@ export type Database = {
           organization_status: string;
           role: string;
           slug: string;
+        }[];
+      };
+      receivables: {
+        Args: { p_organization_id: string };
+        Returns: {
+          balance_paise: number;
+          billed_paise: number;
+          customer_id: string;
+          job_id: string;
+          last_paid_on: string;
+          last_work_on: string;
+          paid_paise: number;
         }[];
       };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };

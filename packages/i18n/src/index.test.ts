@@ -19,6 +19,7 @@ import {
   CUSTOMER_VALIDATION_KEYS,
   JOB_VALIDATION_KEYS,
   MACHINE_VALIDATION_KEYS,
+  PAYMENT_VALIDATION_KEYS,
   TEAM_VALIDATION_KEYS,
 } from "@agrifleet/validation";
 import { describe, expect, it } from "vitest";
@@ -62,6 +63,7 @@ describe("every key used by other packages exists", () => {
     ...MACHINE_STATUSES.map((s) => `machines.status.${s}`),
     ...CUSTOMER_VALIDATION_KEYS,
     ...COST_VALIDATION_KEYS,
+    ...PAYMENT_VALIDATION_KEYS,
     ...EXPENSE_CATEGORY_CODES.map((c) => `expenses.category.${c}`),
     ...PAYMENT_MODES.map((m) => `expenses.mode.${m}`),
     ...MAINTENANCE_KINDS.map((k) => `maintenance.kind.${k}`),

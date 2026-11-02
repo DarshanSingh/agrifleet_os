@@ -5,18 +5,21 @@ import {
   createExpense,
   createFuel,
   createMaintenance,
+  createPayment,
   listMyMemberships,
   setExpenseCategoryActive,
   updateMaintenance,
   voidExpense,
   voidFuel,
   voidMaintenance,
+  voidPayment,
 } from "@agrifleet/db";
 import { hasPermission, type Permission } from "@agrifleet/domain";
 import type {
   ExpenseFormValues,
   FuelFormValues,
   MaintenanceFormValues,
+  PaymentFormValues,
 } from "@agrifleet/validation";
 import { revalidatePath } from "next/cache";
 import { actionClient, actionFailure, pickStrings, type ActionFailure } from "@/lib/action-helpers";
@@ -211,15 +214,51 @@ export async function voidEntryAction(
   id: unknown,
 ): Promise<SimpleResult> {
   if (!isUuid(orgId) || !isUuid(id) || typeof slug !== "string") return bad();
-  if (kind !== "fuel" && kind !== "maintenance" && kind !== "expense") return bad();
+  if (kind !== "fuel" && kind !== "maintenance" && kind !== "expense" && kind !== "payment")
+    return bad();
   try {
     const { supabase } = await context(orgId);
     if (kind === "fuel") await voidFuel(supabase, orgId, id);
     else if (kind === "maintenance") await voidMaintenance(supabase, orgId, id);
+    else if (kind === "payment") await voidPayment(supabase, orgId, id);
     else await voidExpense(supabase, orgId, id);
-    refresh(slug, kind === "expense" ? "finance" : kind);
+    refresh(slug, kind === "expense" || kind === "payment" ? "finance" : kind);
+    if (kind === "payment") revalidatePath(orgPath(slug, "customers"), "layout");
     return { ok: true };
   } catch (e) {
     return actionFailure(e, "voidEntry");
+  }
+}
+
+// Payments -----------------------------------------------------------------------
+const PAY_FIELDS = [
+  "customerId",
+  "jobId",
+  "receivedOn",
+  "amount",
+  "mode",
+  "reference",
+  "notes",
+] as const;
+
+export async function createPaymentAction(
+  orgId: unknown,
+  slug: unknown,
+  values: unknown,
+): Promise<CostResult> {
+  if (!isUuid(orgId) || typeof slug !== "string") return bad();
+  try {
+    const { supabase } = await context(orgId);
+    const row = await createPayment(
+      supabase,
+      orgId,
+      pickStrings(values, PAY_FIELDS) as PaymentFormValues,
+    );
+    refresh(slug, "finance");
+    revalidatePath(orgPath(slug, "customers"), "layout");
+    revalidatePath(orgPath(slug, "jobs"), "layout");
+    return { ok: true, id: row.id };
+  } catch (e) {
+    return actionFailure(e, "createPayment");
   }
 }
