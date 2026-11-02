@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(44);
 
 create function pg_temp.as_user(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
@@ -225,10 +225,16 @@ set local role authenticated;
 select lives_ok(
   $$ select public.set_member_status((select id from mem where user_id = '00000000-0000-4000-8000-0000000000b1'), 'suspended') $$,
   'owner suspends a member');
+select results_eq(
+  $$ select full_name, status from public.list_members((select org from ctx)) where full_name = 'Operator One' $$,
+  $$ values ('Operator One'::text, 'suspended'::text) $$,
+  'the owner still sees a suspended member''s name (migration 0005)');
 reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-0000000000b1');
 set local role authenticated;
 select is_empty($$ select * from public.my_memberships() $$, 'a suspended member loses access at once');
+select results_eq($$ select full_name from public.profiles $$, array['Operator One'],
+  'a suspended member still sees only their own profile');
 reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-0000000000a1');
 set local role authenticated;
