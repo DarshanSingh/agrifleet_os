@@ -13,6 +13,7 @@ export const DB_ERROR_CODES = [
   "not_found",
   "already_member",
   "too_many_invites",
+  "duplicate",
   "network",
   "unknown",
 ] as const;
@@ -29,6 +30,7 @@ export const DB_ERROR_MESSAGE_KEYS: Readonly<Record<DbErrorCode, string>> = {
   not_found: "errors.notFound",
   already_member: "errors.alreadyMember",
   too_many_invites: "errors.tooManyInvites",
+  duplicate: "errors.duplicate",
   network: "errors.network",
   unknown: "errors.unknown",
 };

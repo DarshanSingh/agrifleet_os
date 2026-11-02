@@ -88,6 +88,26 @@ Other guarantees enforced in the database:
 - **`list_members` is `SECURITY INVOKER`.** Managers see the full roster with phone numbers;
   everyone else sees only themselves.
 
+### Machines (migration `20261102020000_machines`)
+
+- **Types and units are rows, not enums.** `machine_categories` and `billing_units` are per
+  organization. Built-in rows carry a `code` (baler, rake, tractor, combine, rotavator, jcb, other;
+  acre, hour, bale, trip, day, tonne) that the UI translates; custom rows carry the owner's own
+  `name` (e.g. "Killa", "Super seeder"). Every new organization gets the built-ins via a trigger.
+  No rates are seeded: the owner enters them.
+- **Nothing is deleted.** Machines are retired (`status = 'retired'`); types and units are hidden
+  (`active = false`) and stay on old records.
+- **Same-org guarantee.** `machines` uses composite foreign keys `(category_id, organization_id)`
+  and `(default_unit_id, organization_id)`, so a leaked id from another business can't be used.
+- **Money:** `default_rate_paise bigint` (₹10,00,000 max per unit); a rate requires a unit.
+  It's only a default: jobs (Milestone 4) will store their own rate.
+- **Access:** every member can view; owner, admin and fleet manager can add/edit (RLS
+  `has_role`). Column grants exclude `organization_id` on update and `created_by` entirely.
+- **Audit:** `machine.created`, `machine.status_changed`, `machine.rate_changed`,
+  `machine.updated`. No names or registration numbers in metadata.
+- Web: `/o/<slug>/machines` (list, filters, retired toggle), `/new`, `/<id>`, `/<id>/edit`,
+  `/catalog`. Mobile: read-only machines tab with pull-to-refresh.
+
 ## Data conventions
 
 - UUID primary keys. Clients may generate them so offline entries can sync idempotently.

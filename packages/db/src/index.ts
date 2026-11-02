@@ -37,3 +37,15 @@ export {
   type InvitationStatus,
   type Member,
 } from "./team";
+export {
+  addCatalogItem,
+  createMachine,
+  getMachine,
+  listCatalog,
+  listMachines,
+  setCatalogItemActive,
+  updateMachine,
+  type Catalog,
+  type CatalogItem,
+  type Machine,
+} from "./machines";

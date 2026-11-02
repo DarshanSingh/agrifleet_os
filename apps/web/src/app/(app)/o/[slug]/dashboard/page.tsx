@@ -1,4 +1,5 @@
-import { formatDateIN, formatLongDateIN, ROLE_LABEL_KEYS } from "@agrifleet/domain";
+import { listMachines, type Machine } from "@agrifleet/db";
+import { formatDateIN, formatLongDateIN, hasPermission, ROLE_LABEL_KEYS } from "@agrifleet/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavIcon } from "@/components/shell/nav-icon";
@@ -20,12 +21,20 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   const { supabase } = await getSessionContext();
   const { locale, t } = await getTranslator();
 
-  // RLS lets members read their own organization; nothing else is queried.
-  const { data: org, error } = await supabase
-    .from("organizations")
-    .select("state_code, district, currency, timezone, created_at")
-    .eq("id", membership.organizationId)
-    .maybeSingle();
+  // RLS limits both queries to this organization.
+  const [{ data: org, error }, machines] = await Promise.all([
+    supabase
+      .from("organizations")
+      .select("state_code, district, currency, timezone, created_at")
+      .eq("id", membership.organizationId)
+      .maybeSingle(),
+    listMachines(supabase, membership.organizationId).then(
+      (d): readonly Machine[] | null => d,
+      () => null,
+    ),
+  ]);
+  const canManageMachines = hasPermission(membership.role, "machines:manage");
+  const machinesHref = `/o/${slug}/machines`;
 
   const upcoming = buildNav(membership.role, slug, t).all.filter((i) => i.soon);
   const stateLabel = org?.state_code
@@ -48,17 +57,60 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
         </p>
       </section>
 
-      <section className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-6">
-        <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-dark">
-            <NavIcon name="tractor" className="size-6" />
-          </span>
-          <div>
-            <h2 className="text-lg font-semibold text-ink">{t("dashboard.empty.title")}</h2>
-            <p className="mt-1 max-w-prose text-ink-muted">{t("dashboard.empty.body")}</p>
+      {machines === null ? (
+        <Alert tone="danger">{t("errors.unknown")}</Alert>
+      ) : machines.length === 0 ? (
+        <section className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-6">
+          <div className="flex items-start gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-dark">
+              <NavIcon name="tractor" className="size-6" />
+            </span>
+            <div>
+              <h2 className="text-lg font-semibold text-ink">{t("dashboard.empty.title")}</h2>
+              <p className="mt-1 max-w-prose text-ink-muted">{t("dashboard.empty.body")}</p>
+              {canManageMachines ? (
+                <Link
+                  href={`${machinesHref}/new`}
+                  className="mt-4 inline-flex min-h-12 items-center rounded-[var(--radius-control)] bg-brand-dark px-5 font-semibold text-on-brand hover:bg-brand-darker"
+                >
+                  {t("dashboard.machines.addFirst")}
+                </Link>
+              ) : null}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section
+          aria-labelledby="dash-machines"
+          className="rounded-[var(--radius-card)] border border-line bg-surface p-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="dash-machines" className="font-semibold text-ink">
+              {t("dashboard.machines.title")}
+            </h2>
+            <Link href={machinesHref} className="text-sm font-semibold text-brand-dark underline">
+              {t("dashboard.machines.viewAll")}
+            </Link>
+          </div>
+          <dl className="mt-3 grid grid-cols-3 gap-3" data-testid="machine-stats">
+            {(
+              [
+                ["dashboard.machines.total", machines.length],
+                ["dashboard.machines.active", machines.filter((m) => m.status === "active").length],
+                [
+                  "dashboard.machines.inRepair",
+                  machines.filter((m) => m.status === "in_repair").length,
+                ],
+              ] as const
+            ).map(([k, n]) => (
+              <div key={k} className="rounded-[var(--radius-control)] bg-canvas p-3">
+                <dt className="text-sm text-ink-muted">{t(k)}</dt>
+                <dd className="mt-1 text-2xl font-bold text-ink">{n}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">

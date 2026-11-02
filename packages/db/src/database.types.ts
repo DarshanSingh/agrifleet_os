@@ -48,6 +48,158 @@ export type Database = {
           },
         ];
       };
+      billing_units: {
+        Row: {
+          active: boolean;
+          code: string | null;
+          created_at: string;
+          id: string;
+          name: string | null;
+          organization_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string | null;
+          organization_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string | null;
+          organization_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "billing_units_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      machine_categories: {
+        Row: {
+          active: boolean;
+          code: string | null;
+          created_at: string;
+          id: string;
+          name: string | null;
+          organization_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string | null;
+          organization_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string | null;
+          created_at?: string;
+          id?: string;
+          name?: string | null;
+          organization_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "machine_categories_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      machines: {
+        Row: {
+          category_id: string;
+          created_at: string;
+          created_by: string | null;
+          default_rate_paise: number | null;
+          default_unit_id: string | null;
+          id: string;
+          make_model: string | null;
+          name: string;
+          notes: string | null;
+          organization_id: string;
+          registration_no: string | null;
+          status: string;
+          updated_at: string;
+          year_of_purchase: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          default_rate_paise?: number | null;
+          default_unit_id?: string | null;
+          id?: string;
+          make_model?: string | null;
+          name: string;
+          notes?: string | null;
+          organization_id: string;
+          registration_no?: string | null;
+          status?: string;
+          updated_at?: string;
+          year_of_purchase?: number | null;
+        };
+        Update: {
+          category_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          default_rate_paise?: number | null;
+          default_unit_id?: string | null;
+          id?: string;
+          make_model?: string | null;
+          name?: string;
+          notes?: string | null;
+          organization_id?: string;
+          registration_no?: string | null;
+          status?: string;
+          updated_at?: string;
+          year_of_purchase?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "machines_category_same_org";
+            columns: ["category_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "machine_categories";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "machines_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "machines_unit_same_org";
+            columns: ["default_unit_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "billing_units";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
       organization_invitations: {
         Row: {
           accepted_at: string | null;

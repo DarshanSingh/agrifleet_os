@@ -74,7 +74,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "tractor",
     section: "operations",
     anyOf: ["machines:view"],
-    status: "planned",
+    status: "available",
     mobilePriority: 2,
   },
   {

@@ -1,8 +1,16 @@
-import { NAV_ITEMS, NAV_SECTION_ORDER, ROLE_LABEL_KEYS } from "@agrifleet/domain";
+import {
+  BILLING_UNIT_CODES,
+  MACHINE_CATEGORY_CODES,
+  MACHINE_STATUSES,
+  NAV_ITEMS,
+  NAV_SECTION_ORDER,
+  ROLE_LABEL_KEYS,
+} from "@agrifleet/domain";
 import { DB_ERROR_MESSAGE_KEYS } from "@agrifleet/db";
 import {
   AUTH_VALIDATION_KEYS,
   ORG_VALIDATION_KEYS,
+  MACHINE_VALIDATION_KEYS,
   TEAM_VALIDATION_KEYS,
 } from "@agrifleet/validation";
 import { describe, expect, it } from "vitest";
@@ -40,6 +48,10 @@ describe("every key used by other packages exists", () => {
     ...AUTH_VALIDATION_KEYS,
     ...ORG_VALIDATION_KEYS,
     ...TEAM_VALIDATION_KEYS,
+    ...MACHINE_VALIDATION_KEYS,
+    ...MACHINE_CATEGORY_CODES.map((c) => `machines.category.${c}`),
+    ...BILLING_UNIT_CODES.map((c) => `machines.unit.${c}`),
+    ...MACHINE_STATUSES.map((s) => `machines.status.${s}`),
   ];
   it.each(used)("%s", (key) => {
     expect(isMessageKey(key)).toBe(true);
