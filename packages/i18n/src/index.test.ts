@@ -1,5 +1,6 @@
 import {
   BILLING_UNIT_CODES,
+  JOB_STATUSES,
   MACHINE_CATEGORY_CODES,
   MACHINE_STATUSES,
   NAV_ITEMS,
@@ -10,6 +11,8 @@ import { DB_ERROR_MESSAGE_KEYS } from "@agrifleet/db";
 import {
   AUTH_VALIDATION_KEYS,
   ORG_VALIDATION_KEYS,
+  CUSTOMER_VALIDATION_KEYS,
+  JOB_VALIDATION_KEYS,
   MACHINE_VALIDATION_KEYS,
   TEAM_VALIDATION_KEYS,
 } from "@agrifleet/validation";
@@ -52,6 +55,9 @@ describe("every key used by other packages exists", () => {
     ...MACHINE_CATEGORY_CODES.map((c) => `machines.category.${c}`),
     ...BILLING_UNIT_CODES.map((c) => `machines.unit.${c}`),
     ...MACHINE_STATUSES.map((s) => `machines.status.${s}`),
+    ...CUSTOMER_VALIDATION_KEYS,
+    ...JOB_VALIDATION_KEYS,
+    ...JOB_STATUSES.map((s) => `jobs.status.${s}`),
   ];
   it.each(used)("%s", (key) => {
     expect(isMessageKey(key)).toBe(true);

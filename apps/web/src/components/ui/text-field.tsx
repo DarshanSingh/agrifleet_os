@@ -4,7 +4,7 @@ import { useId, useState, type InputHTMLAttributes, type Ref } from "react";
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   /** Already-translated error text. */
   error?: string | undefined;
   ref?: Ref<HTMLInputElement>;

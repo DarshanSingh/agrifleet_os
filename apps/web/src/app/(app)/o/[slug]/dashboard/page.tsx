@@ -1,5 +1,14 @@
-import { listMachines, type Machine } from "@agrifleet/db";
-import { formatDateIN, formatLongDateIN, hasPermission, ROLE_LABEL_KEYS } from "@agrifleet/domain";
+import { listJobs, listMachines, totalsOf, type Job, type Machine } from "@agrifleet/db";
+import {
+  formatDateIN,
+  formatINR,
+  formatLongDateIN,
+  hasPermission,
+  monthStartIST,
+  ROLE_LABEL_KEYS,
+  todayIST,
+} from "@agrifleet/domain";
+import { farmerLabel, JOB_STATUS_STYLE, jobStatusLabel } from "@/lib/jobs-view";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NavIcon } from "@/components/shell/nav-icon";
@@ -33,6 +42,21 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
       () => null,
     ),
   ]);
+  // RLS scopes jobs: operators get only their own.
+  const today = todayIST();
+  const [monthJobs, openJobs] = await Promise.all([
+    listJobs(supabase, membership.organizationId, { from: monthStartIST(), limit: 1000 }).then(
+      (d): readonly Job[] | null => d,
+      () => null,
+    ),
+    listJobs(supabase, membership.organizationId, { status: "open", limit: 1000 }).then(
+      (d): readonly Job[] | null => d,
+      () => null,
+    ),
+  ]);
+  const showMoney =
+    hasPermission(membership.role, "jobs:manage") || hasPermission(membership.role, "finance:view");
+  const jobsHref = `/o/${slug}/jobs`;
   const canManageMachines = hasPermission(membership.role, "machines:manage");
   const machinesHref = `/o/${slug}/machines`;
 
@@ -111,6 +135,84 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
           </dl>
         </section>
       )}
+
+      {monthJobs === null || openJobs === null ? (
+        <Alert tone="danger">{t("errors.unknown")}</Alert>
+      ) : machines && machines.length > 0 ? (
+        <section
+          aria-labelledby="dash-jobs"
+          className="rounded-[var(--radius-card)] border border-line bg-surface p-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="dash-jobs" className="font-semibold text-ink">
+              {t("dashboard.jobs.title")}
+            </h2>
+            <Link href={jobsHref} className="text-sm font-semibold text-brand-dark underline">
+              {t("dashboard.jobs.viewAll")}
+            </Link>
+          </div>
+          <dl
+            className={`mt-3 grid gap-3 ${showMoney ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}
+            data-testid="job-stats"
+          >
+            {(
+              [
+                [
+                  "dashboard.jobs.today",
+                  String(
+                    monthJobs.filter((j) => j.workDate === today && j.status !== "cancelled")
+                      .length,
+                  ),
+                ],
+                ["dashboard.jobs.open", String(openJobs.length)],
+                ...(showMoney
+                  ? ([
+                      [
+                        "dashboard.jobs.monthAmount",
+                        formatINR(totalsOf(monthJobs).doneAmountPaise, locale),
+                      ],
+                    ] as const)
+                  : []),
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="rounded-[var(--radius-control)] bg-canvas p-3">
+                <dt className="text-sm text-ink-muted">{t(k)}</dt>
+                <dd className="mt-1 text-2xl font-bold text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {monthJobs.length > 0 ? (
+            <>
+              <h3 className="mt-5 text-sm font-semibold text-ink-muted">
+                {t("dashboard.jobs.recent")}
+              </h3>
+              <ul className="mt-2 divide-y divide-line">
+                {monthJobs.slice(0, 5).map((j) => (
+                  <li key={j.id}>
+                    <Link
+                      href={`${jobsHref}/${j.id}`}
+                      className="flex min-h-12 items-center justify-between gap-3 py-2 hover:bg-canvas"
+                    >
+                      <span className="min-w-0 truncate font-medium text-ink">
+                        {farmerLabel(j, t)}
+                        <span className="font-normal text-ink-muted">
+                          {" "}
+                          · {formatDateIN(j.workDate, locale)}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${JOB_STATUS_STYLE[j.status]}`}
+                      >
+                        {jobStatusLabel(j.status, t)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </section>
+      ) : null}
 
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">

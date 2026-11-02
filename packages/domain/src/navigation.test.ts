@@ -43,11 +43,12 @@ describe("nav config integrity", () => {
 });
 
 describe("navigationFor", () => {
-  it("shows only built screens by default (dashboard, machines, plus Team for managers)", () => {
+  it("shows only built screens by default", () => {
     for (const role of ORG_ROLES) {
-      const expected = ["owner", "admin", "fleet_manager"].includes(role)
-        ? ["dashboard", "machines", "members"]
-        : ["dashboard", "machines"];
+      const built = ["dashboard", "jobs", "machines", "customers", "members"];
+      const expected = navigationFor(role, { includePlanned: true })
+        .map((i) => i.id)
+        .filter((id) => built.includes(id));
       expect(ids(navigationFor(role))).toEqual(expected);
     }
   });

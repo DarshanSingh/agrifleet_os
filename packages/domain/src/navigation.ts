@@ -64,7 +64,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "clipboard",
     section: "operations",
     anyOf: ["jobs:view"],
-    status: "planned",
+    status: "available",
     mobilePriority: 1,
   },
   {
@@ -104,7 +104,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "users",
     section: "operations",
     anyOf: ["customers:view"],
-    status: "planned",
+    status: "available",
     mobilePriority: 5,
   },
   {

@@ -1,5 +1,5 @@
-import { ModuleScreen } from "@/screens/module-screen";
+import { JobsScreen } from "@/screens/jobs-screen";
 
 export default function Screen() {
-  return <ModuleScreen id="jobs" />;
+  return <JobsScreen />;
 }

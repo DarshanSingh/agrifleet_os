@@ -66,7 +66,7 @@ const SQLSTATE_MAP: Readonly<Record<string, DbErrorCode>> = {
   "23514": "invalid_input", // check_violation
   "23502": "invalid_input", // not_null_violation
   "22001": "invalid_input", // string_data_right_truncation
-  "23505": "slug_taken", // unique_violation (only slug is client-chosen today)
+  "23505": "slug_taken", // unique_violation from create_organization (table writes map it to "duplicate")
   "42501": "forbidden", // insufficient_privilege / not signed in
   "54000": "org_limit_reached", // program_limit_exceeded
   P0002: "not_found", // no_data_found (also used for "not yours", so nothing leaks)

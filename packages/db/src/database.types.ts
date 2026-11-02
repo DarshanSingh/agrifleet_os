@@ -87,6 +87,166 @@ export type Database = {
           },
         ];
       };
+      customers: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          organization_id: string;
+          phone: string | null;
+          updated_at: string;
+          village: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          organization_id: string;
+          phone?: string | null;
+          updated_at?: string;
+          village?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          organization_id?: string;
+          phone?: string | null;
+          updated_at?: string;
+          village?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customers_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      jobs: {
+        Row: {
+          amount_paise: number | null;
+          bale_count: number | null;
+          client_created_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string | null;
+          farmer_name: string | null;
+          farmer_phone: string | null;
+          id: string;
+          machine_id: string;
+          notes: string | null;
+          operator_id: string | null;
+          organization_id: string;
+          quantity: number | null;
+          rate_paise: number | null;
+          started_at: string | null;
+          status: string;
+          unit_id: string;
+          updated_at: string;
+          village: string | null;
+          work_date: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_paise?: never;
+          bale_count?: number | null;
+          client_created_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          farmer_name?: string | null;
+          farmer_phone?: string | null;
+          id?: string;
+          machine_id: string;
+          notes?: string | null;
+          operator_id?: string | null;
+          organization_id: string;
+          quantity?: number | null;
+          rate_paise?: number | null;
+          started_at?: string | null;
+          status?: string;
+          unit_id: string;
+          updated_at?: string;
+          village?: string | null;
+          work_date?: string;
+        };
+        Update: {
+          amount_paise?: never;
+          bale_count?: number | null;
+          client_created_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          farmer_name?: string | null;
+          farmer_phone?: string | null;
+          id?: string;
+          machine_id?: string;
+          notes?: string | null;
+          operator_id?: string | null;
+          organization_id?: string;
+          quantity?: number | null;
+          rate_paise?: number | null;
+          started_at?: string | null;
+          status?: string;
+          unit_id?: string;
+          updated_at?: string;
+          village?: string | null;
+          work_date?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "jobs_customer_same_org";
+            columns: ["customer_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "jobs_machine_same_org";
+            columns: ["machine_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "machines";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "jobs_operator_same_org";
+            columns: ["organization_id", "operator_id"];
+            isOneToOne: false;
+            referencedRelation: "organization_members";
+            referencedColumns: ["organization_id", "user_id"];
+          },
+          {
+            foreignKeyName: "jobs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jobs_unit_same_org";
+            columns: ["unit_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "billing_units";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
       machine_categories: {
         Row: {
           active: boolean;

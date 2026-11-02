@@ -49,3 +49,23 @@ export {
   type CatalogItem,
   type Machine,
 } from "./machines";
+export {
+  createCustomer,
+  getCustomer,
+  listCustomers,
+  setCustomerActive,
+  updateCustomer,
+  type Customer,
+} from "./customers";
+export {
+  createJob,
+  getJob,
+  listJobs,
+  progressJob,
+  setJobStatus,
+  totalsOf,
+  updateJob,
+  type Job,
+  type JobFilter,
+  type JobTotals,
+} from "./jobs";
