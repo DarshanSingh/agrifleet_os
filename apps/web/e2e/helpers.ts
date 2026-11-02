@@ -98,3 +98,22 @@ export async function addMember(email: string, slug: string, role: string) {
 export async function expectNotFound(page: Page) {
   await expect(page.getByText("Page not found")).toBeVisible();
 }
+
+/**
+ * Wait for the page's h1. On failure, the error includes the page's visible
+ * text (alerts, field errors), because CI artifacts aren't always reachable.
+ */
+export async function expectHeading(page: Page, text: string) {
+  try {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(text);
+  } catch (e) {
+    const body = await page
+      .locator("main")
+      .first()
+      .innerText()
+      .catch(() => "(no main)");
+    throw new Error(`Expected h1 "${text}" at ${page.url()}. Page text:\n${body.slice(0, 1500)}`, {
+      cause: e,
+    });
+  }
+}

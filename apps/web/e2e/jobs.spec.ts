@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { addMember, createBusiness, expectNotFound, newIdentity, signIn, signUp } from "./helpers";
+import {
+  addMember,
+  createBusiness,
+  expectHeading,
+  expectNotFound,
+  newIdentity,
+  signIn,
+  signUp,
+} from "./helpers";
 
 // Milestone 4: customers, booking, operator start/finish, operator logs work.
 // Requires the local Supabase stack.
@@ -27,7 +35,7 @@ test("owner sets up a machine, a customer and an operator", async ({ page, brows
   await page.getByLabel("Charged per").selectOption({ label: "Bale" });
   await page.getByLabel("Default rate in ₹ (optional)").fill("45");
   await page.getByRole("button", { name: "Save machine" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Baler 1");
+  await expectHeading(page, "Baler 1");
 
   await page.goto(`/o/${owner.slug}/customers`);
   await expect(page.getByText("No customers yet")).toBeVisible();
@@ -39,7 +47,7 @@ test("owner sets up a machine, a customer and an operator", async ({ page, brows
   await page.getByLabel("Mobile number (optional)").fill("98123 45678");
   await page.getByLabel("Village (optional)").fill("Sathan");
   await page.getByRole("button", { name: "Save customer" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ramesh Kumar");
+  await expectHeading(page, "Ramesh Kumar");
   await expect(page.getByText("98123 45678")).toBeVisible();
 
   await page.goto(`/o/${owner.slug}/customers?q=sathan`);
@@ -63,7 +71,7 @@ test("owner books a job for the customer per acre and assigns the operator", asy
   await page.getByLabel("Quantity").fill("");
   await page.getByRole("button", { name: "Save job" }).click();
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ramesh Kumar");
+  await expectHeading(page, "Ramesh Kumar");
   await expect(page.getByTestId("job-status")).toHaveText("Booked");
   jobUrl = new URL(page.url()).pathname;
   expect(jobUrl).toMatch(/\/jobs\/[0-9a-f-]{36}$/);
@@ -91,7 +99,7 @@ test("operator starts and finishes the job, then logs their own work", async ({ 
   await expect(page.getByRole("button", { name: "Mark done" })).toHaveCount(0);
 
   await page.goto(`/o/${owner.slug}/jobs/new`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Log work");
+  await expectHeading(page, "Log work");
   await expect(page.getByLabel("Customer")).toHaveCount(0);
   await expect(page.getByLabel("Rate in ₹")).toHaveCount(0);
   await page.getByLabel("Farmer's name").fill("Balwan");
@@ -99,7 +107,7 @@ test("operator starts and finishes the job, then logs their own work", async ({ 
   await page.getByLabel("Quantity").fill("120");
   await expect(page.getByTestId("amount-preview")).toHaveText("Amount: ₹5,400");
   await page.getByRole("button", { name: "Save job" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Balwan");
+  await expectHeading(page, "Balwan");
   await expect(page.getByTestId("job-status")).toHaveText("Done");
   await expect(page.getByText("120 Bale")).toBeVisible();
 
