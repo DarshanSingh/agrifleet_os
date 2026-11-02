@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(38);
+select plan(41);
 
 create function pg_temp.as_user(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
@@ -150,6 +150,22 @@ select isnt((select fixed_on from public.maintenance_records, ctx where maintena
   'fixed date defaults to today');
 select is((select status from public.machines where name = 'Baler 1'), 'active',
   'fixing the last breakdown puts the machine back to work');
+
+-- Moving an open breakdown to another machine moves the "in repair" status too.
+insert into public.machines (organization_id, category_id, name)
+select org, (select category_id from public.machines where name = 'Baler 1'), 'Baler 2' from ctx;
+select lives_ok(
+  $$ insert into public.maintenance_records (organization_id, machine_id, description)
+     select org, baler, 'Wrong machine picked' from ctx $$,
+  'a breakdown is recorded against the wrong machine');
+select lives_ok(
+  $$ update public.maintenance_records set machine_id = (select id from public.machines where name = 'Baler 2')
+     where description = 'Wrong machine picked' $$,
+  'fleet manager moves it to the right machine');
+select is(
+  (select string_agg(name || '=' || status, ',' order by name) from public.machines where name like 'Baler _'),
+  'Baler 1=active,Baler 2=in_repair',
+  'both machines'' statuses follow the move');
 reset role;
 
 -- ---------------------------------------------------------------------------
