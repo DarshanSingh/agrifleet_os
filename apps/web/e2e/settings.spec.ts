@@ -34,7 +34,7 @@ test("owner renames the business; the web address stays", async ({ page, browser
   await expect(name).toHaveValue(owner.business);
   await name.fill("X");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Name must be at least 2 characters.")).toBeVisible();
+  await expect(page.getByText("Enter at least 2 characters")).toBeVisible();
 
   await name.fill(`${owner.business} Renamed`);
   await page.getByLabel("Punjab").check();
