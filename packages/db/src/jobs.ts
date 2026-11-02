@@ -95,6 +95,8 @@ export interface JobFilter {
   machineId?: string;
   customerId?: string;
   operatorId?: string;
+  /** Only jobs with no operator assigned. */
+  unassigned?: boolean;
   limit?: number;
 }
 
@@ -112,6 +114,7 @@ export async function listJobs(
   if (f.machineId) q = q.eq("machine_id", f.machineId);
   if (f.customerId) q = q.eq("customer_id", f.customerId);
   if (f.operatorId) q = q.eq("operator_id", f.operatorId);
+  if (f.unassigned) q = q.is("operator_id", null);
   const { data, error } = await q
     .order("work_date", { ascending: false })
     .order("created_at", { ascending: false })

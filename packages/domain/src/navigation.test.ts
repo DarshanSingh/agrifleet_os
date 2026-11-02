@@ -54,7 +54,9 @@ describe("navigationFor", () => {
         "customers",
         "finance",
         "reports",
+        "operators",
         "members",
+        "settings",
       ];
       const expected = navigationFor(role, { includePlanned: true })
         .map((i) => i.id)

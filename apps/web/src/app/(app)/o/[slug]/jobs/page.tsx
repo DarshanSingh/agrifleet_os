@@ -36,7 +36,7 @@ export default async function JobsPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ status?: string; machine?: string }>;
+  searchParams: Promise<{ status?: string; machine?: string; operator?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -47,6 +47,9 @@ export default async function JobsPage({
     ? (sp.status as Tab)
     : "all";
   const machineFilter = isUuid(sp.machine) ? sp.machine : undefined;
+  // Managers can filter by operator (from the Operators page); "none" = unassigned.
+  const operatorFilter =
+    sp.operator === "none" ? "none" : isUuid(sp.operator) ? sp.operator : undefined;
   const isManager = can("jobs:manage");
   const showMoney = isManager || can("finance:view");
 
@@ -57,6 +60,11 @@ export default async function JobsPage({
           ? {}
           : { status: tab === "open" ? "open" : isJobStatus(tab) ? tab : "open" }),
         ...(machineFilter ? { machineId: machineFilter } : {}),
+        ...(operatorFilter === "none"
+          ? { unassigned: true }
+          : operatorFilter
+            ? { operatorId: operatorFilter }
+            : {}),
       }),
     ),
     safe(listMachines(supabase, orgId, { includeRetired: true })),
@@ -68,6 +76,7 @@ export default async function JobsPage({
     const q = new URLSearchParams();
     if (s !== "all") q.set("status", s);
     if (machineFilter) q.set("machine", machineFilter);
+    if (operatorFilter) q.set("operator", operatorFilter);
     const qs = q.toString();
     return qs ? `${base}?${qs}` : base;
   };
@@ -109,6 +118,25 @@ export default async function JobsPage({
         </Alert>
       ) : null}
 
+      {operatorFilter ? (
+        <p className="flex flex-wrap items-center gap-2">
+          <span
+            className="rounded-full bg-brand-tint px-3 py-1 text-sm font-semibold text-brand-dark"
+            data-testid="operator-filter"
+          >
+            {operatorFilter === "none"
+              ? t("jobs.filter.unassigned")
+              : t("jobs.filter.operator", { name: operatorName(operatorFilter, members, t) })}
+          </span>
+          <Link
+            href={tab === "all" ? base : `${base}?status=${tab}`}
+            className="text-sm font-semibold text-brand-dark underline"
+          >
+            {t("jobs.filter.clear")}
+          </Link>
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label={t("jobs.filter.label")} className="flex flex-wrap gap-2">
           {TABS.map((s) => (
@@ -125,6 +153,7 @@ export default async function JobsPage({
         {machines && machines.length > 1 ? (
           <form action={base} className="flex items-center gap-2">
             {tab !== "all" ? <input type="hidden" name="status" value={tab} /> : null}
+            {operatorFilter ? <input type="hidden" name="operator" value={operatorFilter} /> : null}
             <label htmlFor="machine-filter" className="text-sm font-semibold text-ink">
               {t("jobs.filter.machine")}
             </label>

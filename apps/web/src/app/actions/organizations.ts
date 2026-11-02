@@ -5,7 +5,11 @@ import {
   DB_ERROR_MESSAGE_KEYS,
   DbError,
   listMyMemberships,
+  updateOrganization,
 } from "@agrifleet/db";
+import { revalidatePath } from "next/cache";
+import { actionFailure, pickStrings, type ActionFailure } from "@/lib/action-helpers";
+import { isUuid } from "@/lib/machines-view";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LOGIN_PATH, ORG_COOKIE, orgPath } from "@/lib/routes";
@@ -87,4 +91,28 @@ export async function rememberOrgAction(slug: unknown): Promise<void> {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
   });
+}
+
+/** Owner/admin edit business details (RLS enforces who). The web address never changes. */
+export async function updateOrganizationAction(
+  orgId: unknown,
+  values: unknown,
+): Promise<{ ok: true } | ActionFailure> {
+  if (!isUuid(orgId)) return { ok: false, formError: "errors.invalidInput" };
+  const supabase = await createSupabaseServerClient();
+  if (!(await getCurrentUser(supabase))) redirect(LOGIN_PATH);
+  try {
+    await updateOrganization(
+      supabase,
+      orgId,
+      pickStrings(values, ["name", "stateCode", "district", "defaultLocale"] as const) as {
+        name: string;
+      },
+    );
+    // The business name appears in the header and switcher on every page.
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return actionFailure(e, "updateOrganization");
+  }
 }

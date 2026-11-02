@@ -26,6 +26,10 @@ Each milestone unlocks the next one.
 | 7   | **Production launch**: cloud Supabase, hosting, phone OTP, error tracking, backups, Play Store / App Store builds                                                                                                | Real customers                                  | Needs owner approval (paid services) |
 | 8   | **Subscriptions**: plans, trials, Indian payment gateway, GST invoices                                                                                                                                           | Revenue                                         | Needs owner approval                 |
 
+Also done after M6: business **Settings** (owner/admin; web address fixed; changes audited by
+field name) and the **Operators** overview (per-operator work, open jobs, diesel, jobs filter,
+unassigned open jobs). Real-phone offline test: `docs/MOBILE_OFFLINE_TEST.md`.
+
 ## Decisions that need the owner (not made by engineering)
 
 | Decision                                       | Why it needs approval                       |

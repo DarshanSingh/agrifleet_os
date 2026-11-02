@@ -114,7 +114,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "hard-hat",
     section: "operations",
     anyOf: ["operators:view"],
-    status: "planned",
+    status: "available",
   },
   {
     id: "finance",
@@ -152,7 +152,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "settings",
     section: "organization",
     anyOf: ["organization:manage"],
-    status: "planned",
+    status: "available",
   },
 ];
 

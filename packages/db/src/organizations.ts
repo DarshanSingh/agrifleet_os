@@ -1,8 +1,10 @@
 import { isOrgRole, type OrgRole } from "@agrifleet/domain";
 import {
   createOrganizationSchema,
+  updateOrganizationSchema,
   type CreateOrganizationFormValues,
   type Locale,
+  type UpdateOrganizationFormValues,
 } from "@agrifleet/validation";
 import type { AgriFleetClient } from "./client";
 import type { Database } from "./database.types";
@@ -97,4 +99,76 @@ export async function listMyMemberships(client: AgriFleetClient): Promise<readon
         ]
       : [],
   );
+}
+
+export interface OrganizationDetails {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly stateCode: string | null;
+  readonly district: string | null;
+  readonly defaultLocale: Locale;
+  readonly createdAt: string;
+}
+
+const ORG_COLS = "id, name, slug, state_code, district, default_locale, created_at";
+
+const toDetails = (r: {
+  id: string;
+  name: string;
+  slug: string;
+  state_code: string | null;
+  district: string | null;
+  default_locale: string;
+  created_at: string;
+}): OrganizationDetails => ({
+  id: r.id,
+  name: r.name,
+  slug: r.slug,
+  stateCode: r.state_code,
+  district: r.district,
+  defaultLocale: asLocale(r.default_locale),
+  createdAt: r.created_at,
+});
+
+export async function getOrganization(
+  client: AgriFleetClient,
+  organizationId: string,
+): Promise<OrganizationDetails | null> {
+  const { data, error } = await client
+    .from("organizations")
+    .select(ORG_COLS)
+    .eq("id", organizationId)
+    .maybeSingle();
+  if (error) throw toDbError(error);
+  return data ? toDetails(data) : null;
+}
+
+/** Owner/admin only (RLS). The web address (slug) is not editable. */
+export async function updateOrganization(
+  client: AgriFleetClient,
+  organizationId: string,
+  values: UpdateOrganizationFormValues,
+): Promise<OrganizationDetails> {
+  const parsed = updateOrganizationSchema.safeParse(values);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0] ?? "form")] ??= i.message;
+    throw new DbError("invalid_input", { fieldErrors });
+  }
+  const v = parsed.data;
+  const { data, error } = await client
+    .from("organizations")
+    .update({
+      name: v.name,
+      state_code: v.stateCode ?? null,
+      district: v.district ?? null,
+      default_locale: v.defaultLocale,
+    })
+    .eq("id", organizationId)
+    .select(ORG_COLS)
+    .maybeSingle();
+  if (error) throw toDbError(error);
+  if (!data) throw new DbError("forbidden");
+  return toDetails(data);
 }

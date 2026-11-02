@@ -45,7 +45,7 @@ test("wrong password shows a clear error and no session", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
-test("owner sees every module; planned ones are marked Soon", async ({ page }) => {
+test("owner sees every module", async ({ page }) => {
   await signIn(page, owner);
   await expect(page).toHaveURL(new RegExp(`/o/${owner.slug}/dashboard$`));
   const nav = page.getByRole("navigation", { name: "Main navigation" }).first();
@@ -64,8 +64,8 @@ test("owner sees every module; planned ones are marked Soon", async ({ page }) =
   ]) {
     await expect(nav.getByRole("link", { name: new RegExp(item) })).toBeVisible();
   }
-  await nav.getByRole("link", { name: /Operators/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Operators is coming soon");
+  await nav.getByRole("link", { name: /Settings/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
 });
 
 test("operator sees only field work and cannot open finance by URL", async ({ page, browser }) => {

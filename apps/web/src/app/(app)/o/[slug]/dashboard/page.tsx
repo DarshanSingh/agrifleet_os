@@ -323,22 +323,24 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
           )}
         </section>
 
-        <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-          <h2 className="font-semibold text-ink">{t("dashboard.modules.title")}</h2>
-          <ul className="mt-3 grid grid-cols-2 gap-2">
-            {upcoming.map((m) => (
-              <li key={m.id}>
-                <Link
-                  href={m.href}
-                  className="flex min-h-12 items-center gap-2 rounded-[var(--radius-control)] border border-line px-3 text-sm font-medium text-ink hover:bg-canvas"
-                >
-                  <NavIcon name={m.icon} className="size-5 text-brand-dark" />
-                  <span className="truncate">{m.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {upcoming.length > 0 ? (
+          <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+            <h2 className="font-semibold text-ink">{t("dashboard.modules.title")}</h2>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {upcoming.map((m) => (
+                <li key={m.id}>
+                  <Link
+                    href={m.href}
+                    className="flex min-h-12 items-center gap-2 rounded-[var(--radius-control)] border border-line px-3 text-sm font-medium text-ink hover:bg-canvas"
+                  >
+                    <NavIcon name={m.icon} className="size-5 text-brand-dark" />
+                    <span className="truncate">{m.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
     </div>
   );

@@ -96,3 +96,4 @@ export {
   type Payment,
   type Receivable,
 } from "./payments";
+export { getOrganization, updateOrganization, type OrganizationDetails } from "./organizations";

@@ -76,3 +76,8 @@ export const ORG_VALIDATION_KEYS = [
 export type CreateOrganizationFormValues = z.input<typeof createOrganizationSchema>;
 /** Clean values ready to send to the database. */
 export type CreateOrganizationInput = z.output<typeof createOrganizationSchema>;
+
+/** Editing an existing business: same rules, but the web address can't change. */
+export const updateOrganizationSchema = createOrganizationSchema.omit({ slug: true });
+export type UpdateOrganizationFormValues = z.input<typeof updateOrganizationSchema>;
+export type UpdateOrganizationInput = z.output<typeof updateOrganizationSchema>;
