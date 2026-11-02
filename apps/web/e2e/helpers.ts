@@ -18,6 +18,15 @@ export type Identity = ReturnType<typeof newIdentity>;
 
 export async function signUp(page: Page, who: Identity, language: "English" | "हिंदी" = "English") {
   await page.goto("/signup");
+  await fillSignUp(page, who, language);
+}
+
+/** Fill and submit the sign-up form on the current page (keeps any ?next=). */
+export async function fillSignUp(
+  page: Page,
+  who: Identity,
+  language: "English" | "हिंदी" = "English",
+) {
   await page.getByLabel(/Full name|पूरा नाम/).fill(who.name);
   await page.getByLabel(/^Email$|^ईमेल$/).fill(who.email);
   await page.getByLabel(/^Password$|^पासवर्ड$/).fill(who.password);

@@ -1,6 +1,10 @@
 import { NAV_ITEMS, NAV_SECTION_ORDER, ROLE_LABEL_KEYS } from "@agrifleet/domain";
 import { DB_ERROR_MESSAGE_KEYS } from "@agrifleet/db";
-import { AUTH_VALIDATION_KEYS, ORG_VALIDATION_KEYS } from "@agrifleet/validation";
+import {
+  AUTH_VALIDATION_KEYS,
+  ORG_VALIDATION_KEYS,
+  TEAM_VALIDATION_KEYS,
+} from "@agrifleet/validation";
 import { describe, expect, it } from "vitest";
 import { en, hi, isMessageKey, localeFromAcceptLanguage, translate, translator } from "./index";
 
@@ -35,6 +39,7 @@ describe("every key used by other packages exists", () => {
     ...Object.values(DB_ERROR_MESSAGE_KEYS),
     ...AUTH_VALIDATION_KEYS,
     ...ORG_VALIDATION_KEYS,
+    ...TEAM_VALIDATION_KEYS,
   ];
   it.each(used)("%s", (key) => {
     expect(isMessageKey(key)).toBe(true);

@@ -70,6 +70,24 @@ Other guarantees enforced in the database:
 - `my_memberships()`: the caller's active organizations with role, name, slug and locale,
   for the organization switcher. It's `SECURITY INVOKER`, so RLS still applies.
 
+### Team (migration `20261102000000_team_invitations`)
+
+- **Invites are one-time links.** The token is 64 random hex characters, and only its SHA-256
+  hash is stored. A link expires after 7 days. Owners/admins share it themselves, for example on
+  WhatsApp, so no SMS provider is needed.
+- **Joining:** `accept_invitation` locks the invite row, rejects a link that is used, revoked or
+  expired, and refuses anyone who is already a member.
+- **Managing members:** `change_member_role`, `set_member_status` and `remove_member` go through
+  `private.managed_member()`:
+  - the caller must be able to manage both the member's current role and the new role
+    (owner → any role; admin → staff roles only);
+  - nobody can change their own membership;
+  - members of other organizations look exactly like "not found".
+- **Audit:** every invite, join, role change, suspension and removal is written to the audit
+  log. Labels, names and phone numbers never go into it.
+- **`list_members` is `SECURITY INVOKER`.** Managers see the full roster with phone numbers;
+  everyone else sees only themselves.
+
 ## Data conventions
 
 - UUID primary keys. Clients may generate them so offline entries can sync idempotently.

@@ -43,8 +43,13 @@ describe("nav config integrity", () => {
 });
 
 describe("navigationFor", () => {
-  it("shows only built screens by default (Milestone 1: dashboard)", () => {
-    for (const role of ORG_ROLES) expect(ids(navigationFor(role))).toEqual(["dashboard"]);
+  it("shows only built screens by default (dashboard, plus Team for managers)", () => {
+    for (const role of ORG_ROLES) {
+      const expected = ["owner", "admin", "fleet_manager"].includes(role)
+        ? ["dashboard", "members"]
+        : ["dashboard"];
+      expect(ids(navigationFor(role))).toEqual(expected);
+    }
   });
 
   it("shows the owner every planned module", () => {

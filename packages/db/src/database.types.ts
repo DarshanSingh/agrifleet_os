@@ -48,6 +48,60 @@ export type Database = {
           },
         ];
       };
+      organization_invitations: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          expires_at: string;
+          id: string;
+          label: string | null;
+          organization_id: string;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          role: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          label?: string | null;
+          organization_id: string;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          role: string;
+          token_hash: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          label?: string | null;
+          organization_id?: string;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          role?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "organization_invitations_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_members: {
         Row: {
           created_at: string;
@@ -188,6 +242,23 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_invitation: {
+        Args: { p_token: string };
+        Returns: {
+          organization_id: string;
+          role: string;
+          slug: string;
+        }[];
+      };
+      change_member_role: { Args: { p_member_id: string; p_role: string }; Returns: undefined };
+      create_invitation: {
+        Args: { p_label?: string; p_organization_id: string; p_role: string };
+        Returns: {
+          expires_at: string;
+          invitation_id: string;
+          token: string;
+        }[];
+      };
       create_organization: {
         Args: {
           p_default_locale?: string;
@@ -217,6 +288,27 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      invitation_preview: {
+        Args: { p_token: string };
+        Returns: {
+          organization_name: string;
+          role: string;
+          status: string;
+        }[];
+      };
+      list_members: {
+        Args: { p_organization_id: string };
+        Returns: {
+          full_name: string;
+          is_me: boolean;
+          joined_at: string;
+          member_id: string;
+          phone: string;
+          role: string;
+          status: string;
+          user_id: string;
+        }[];
+      };
       my_memberships: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -229,6 +321,9 @@ export type Database = {
           slug: string;
         }[];
       };
+      remove_member: { Args: { p_member_id: string }; Returns: undefined };
+      revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      set_member_status: { Args: { p_member_id: string; p_status: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

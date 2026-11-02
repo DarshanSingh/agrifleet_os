@@ -16,7 +16,7 @@ const FIELDS = ["fullName", "email", "password", "preferredLocale"] as const;
 type Field = (typeof FIELDS)[number];
 const isField = (f: string): f is Field => (FIELDS as readonly string[]).includes(f);
 
-export function SignUpForm({ locale }: { locale: Locale }) {
+export function SignUpForm({ locale, next = "/" }: { locale: Locale; next?: string }) {
   const t = translator(locale);
   const [formError, setFormError] = useState<string | undefined>();
   const [checkEmail, setCheckEmail] = useState<string | undefined>();
@@ -34,7 +34,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
   const onSubmit = handleSubmit(async (values) => {
     setFormError(undefined);
     try {
-      const result = await signUpAction(values);
+      const result = await signUpAction(values, next);
       if (!result) return;
       if (result.ok) {
         setCheckEmail(result.checkEmail);
@@ -132,7 +132,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
       <p className="text-center text-sm text-ink-muted">
         {t("auth.signUp.haveAccount")}{" "}
         <Link
-          href="/login"
+          href={next !== "/" ? `/login?next=${encodeURIComponent(next)}` : "/login"}
           className="font-semibold text-brand-dark underline-offset-4 hover:underline"
         >
           {t("auth.signUp.toSignIn")}

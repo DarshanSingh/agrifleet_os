@@ -85,7 +85,7 @@ export function SignInForm({ locale, next, initialErrorKey }: Props) {
       <p className="text-center text-sm text-ink-muted">
         {t("auth.signIn.noAccount")}{" "}
         <Link
-          href="/signup"
+          href={next && next !== "/" ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
           className="font-semibold text-brand-dark underline-offset-4 hover:underline"
         >
           {t("auth.signIn.toSignUp")}

@@ -10,6 +10,9 @@ export const DB_ERROR_CODES = [
   "session_expired",
   "slug_taken",
   "org_limit_reached",
+  "not_found",
+  "already_member",
+  "too_many_invites",
   "network",
   "unknown",
 ] as const;
@@ -23,6 +26,9 @@ export const DB_ERROR_MESSAGE_KEYS: Readonly<Record<DbErrorCode, string>> = {
   session_expired: "errors.sessionExpired",
   slug_taken: "errors.slugTaken",
   org_limit_reached: "errors.orgLimitReached",
+  not_found: "errors.notFound",
+  already_member: "errors.alreadyMember",
+  too_many_invites: "errors.tooManyInvites",
   network: "errors.network",
   unknown: "errors.unknown",
 };
@@ -61,6 +67,7 @@ const SQLSTATE_MAP: Readonly<Record<string, DbErrorCode>> = {
   "23505": "slug_taken", // unique_violation (only slug is client-chosen today)
   "42501": "forbidden", // insufficient_privilege / not signed in
   "54000": "org_limit_reached", // program_limit_exceeded
+  P0002: "not_found", // no_data_found (also used for "not yours", so nothing leaks)
 };
 
 export function toDbError(error: SupabaseLikeError): DbError {

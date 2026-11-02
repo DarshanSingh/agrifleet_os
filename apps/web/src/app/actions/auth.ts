@@ -61,11 +61,12 @@ export async function signInAction(values: unknown, next?: unknown): Promise<Aut
   redirect(safeNextPath(typeof next === "string" ? next : null));
 }
 
-export async function signUpAction(values: unknown): Promise<AuthActionResult> {
+export async function signUpAction(values: unknown, next?: unknown): Promise<AuthActionResult> {
   const parsed = signUpSchema.safeParse(values);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error.issues) };
 
   const { fullName, email, password, preferredLocale } = parsed.data;
+  const target = safeNextPath(typeof next === "string" ? next : null);
   const origin = (await headers()).get("origin");
   const supabase = await createSupabaseServerClient();
 
@@ -75,7 +76,9 @@ export async function signUpAction(values: unknown): Promise<AuthActionResult> {
     options: {
       data: { full_name: fullName, preferred_locale: preferredLocale },
       // Supabase only honours this if it's in the project's redirect allow-list.
-      ...(origin ? { emailRedirectTo: `${origin}/auth/callback` } : {}),
+      ...(origin
+        ? { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(target)}` }
+        : {}),
     },
   });
 
@@ -93,7 +96,7 @@ export async function signUpAction(values: unknown): Promise<AuthActionResult> {
   // When the email already exists and confirmation is on, Supabase also returns
   // no session, so this screen never reveals whether an account exists.
   if (!data.session) return { ok: true, checkEmail: email };
-  redirect("/");
+  redirect(target);
 }
 
 export async function signOutAction(): Promise<void> {

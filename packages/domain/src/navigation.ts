@@ -143,7 +143,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "user-cog",
     section: "organization",
     anyOf: ["members:view"],
-    status: "planned",
+    status: "available",
   },
   {
     id: "settings",
