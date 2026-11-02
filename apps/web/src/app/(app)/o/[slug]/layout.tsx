@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { LanguageSwitch } from "@/components/language-switch";
 import { OrgSwitcher } from "@/components/org/org-switcher";
+import { RememberOrg } from "@/components/org/remember-org";
 import { BottomNav, SidebarNav } from "@/components/shell/nav-links";
 import { SignOutButton } from "@/components/sign-out-button";
 import { getTranslator } from "@/lib/i18n-server";
@@ -55,6 +56,7 @@ export default async function OrgLayout({
       </div>
 
       <BottomNav items={nav.bottom} ariaLabel={t("nav.mainLabel")} />
+      <RememberOrg slug={membership.slug} />
     </div>
   );
 }

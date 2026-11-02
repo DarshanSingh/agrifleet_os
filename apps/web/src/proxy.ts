@@ -1,12 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  HOME_PATH,
-  isAuthPage,
-  isPublicPath,
-  loginUrlFor,
-  ORG_COOKIE,
-  orgSlugFromPath,
-} from "@/lib/routes";
+import { HOME_PATH, isAuthPage, isPublicPath, loginUrlFor } from "@/lib/routes";
 import { redirectWithSession, updateSession } from "@/lib/supabase/proxy";
 
 /**
@@ -28,19 +21,6 @@ export async function proxy(request: NextRequest) {
 
   if (session === "signed_in" && isAuthPage(pathname)) {
     return redirectWithSession(response, new URL(HOME_PATH, request.url));
-  }
-
-  // Remember the last business opened so "/" returns to it. Only a slug;
-  // the page itself checks membership before showing anything.
-  const slug = orgSlugFromPath(pathname);
-  if (slug && session === "signed_in" && request.cookies.get(ORG_COOKIE)?.value !== slug) {
-    response.cookies.set(ORG_COOKIE, slug, {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-      sameSite: "lax",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    });
   }
 
   return response ?? NextResponse.next();

@@ -1,6 +1,11 @@
 "use server";
 
-import { createOrganization, DB_ERROR_MESSAGE_KEYS, DbError } from "@agrifleet/db";
+import {
+  createOrganization,
+  DB_ERROR_MESSAGE_KEYS,
+  DbError,
+  listMyMemberships,
+} from "@agrifleet/db";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LOGIN_PATH, ORG_COOKIE, orgPath } from "@/lib/routes";
@@ -64,4 +69,22 @@ export async function createOrganizationAction(values: unknown): Promise<CreateO
     secure: process.env.NODE_ENV === "production",
   });
   redirect(orgPath(slug));
+}
+
+/** Remember the last business opened. Only stores a slug the caller is a member of. */
+export async function rememberOrgAction(slug: unknown): Promise<void> {
+  if (typeof slug !== "string" || !/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(slug)) return;
+  const jar = await cookies();
+  if (jar.get(ORG_COOKIE)?.value === slug) return;
+  const supabase = await createSupabaseServerClient();
+  if (!(await getCurrentUser(supabase))) return;
+  const memberships = await listMyMemberships(supabase).catch(() => []);
+  if (!memberships.some((m) => m.slug === slug)) return;
+  jar.set(ORG_COOKIE, slug, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
 }

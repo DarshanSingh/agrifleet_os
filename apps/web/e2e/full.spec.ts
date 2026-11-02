@@ -133,6 +133,8 @@ test("the switcher moves between businesses and remembers the last one", async (
   await page.getByLabel("Switch business").click();
   await page.getByRole("link", { name: new RegExp(owner.business) }).click();
   await expect(page).toHaveURL(new RegExp(`/o/${owner.slug}/dashboard$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(owner.business);
+  await page.waitForLoadState("networkidle");
 
   await page.goto("/");
   await expect(page).toHaveURL(new RegExp(`/o/${owner.slug}/dashboard$`));
