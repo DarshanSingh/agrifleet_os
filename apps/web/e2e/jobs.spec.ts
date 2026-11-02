@@ -40,7 +40,10 @@ test("owner sets up a machine, a customer and an operator", async ({ page, brows
   await page.goto(`/o/${owner.slug}/customers`);
   await expect(page.getByText("No customers yet")).toBeVisible();
   await page.getByRole("link", { name: "Add customer" }).first().click();
-  await page.getByLabel("Name").fill("Ramesh Kumar");
+  await expectHeading(page, "Add a customer");
+  const name = page.getByLabel("Name", { exact: true });
+  await name.fill("Ramesh Kumar");
+  await expect(name).toHaveValue("Ramesh Kumar");
   await page.getByLabel("Mobile number (optional)").fill("12345");
   await page.getByRole("button", { name: "Save customer" }).click();
   await expect(page.getByText("Enter a 10-digit mobile number, like 98123 45678.")).toBeVisible();
